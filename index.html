@@ -22,6 +22,7 @@
  </section>
  <section id="indexView">
   <div class="section-title"><h2>Card Index</h2><small id="indexStats">0 / 0 discovered</small></div>
+  <div class="reward-grid" id="collectionRewards" aria-live="polite"></div>
   <div class="collection-grid" id="indexGrid"></div>
  </section>
  <section id="minigameView">
@@ -35,6 +36,22 @@
  </section>
  <footer>AM Packs</footer>
 </main>
+<div class="overlay" id="cardDetailOverlay" role="dialog" aria-modal="true" aria-labelledby="cardDetailName">
+ <div class="card-detail">
+  <div id="cardDetailCard"></div>
+  <div class="card-detail-info">
+   <div class="eyebrow">Collection card</div>
+   <h2 id="cardDetailName"></h2>
+   <p class="card-detail-rarity" id="cardDetailRarity"></p>
+   <blockquote class="card-detail-quote" id="cardDetailQuote"></blockquote>
+   <p class="card-detail-quantity" id="cardDetailQuantity"></p>
+   <div class="card-detail-actions">
+    <button class="primary" id="sellSelectedCard" type="button">Sell one copy</button>
+    <button class="secondary" id="closeCardDetail" type="button">Back to collection</button>
+   </div>
+  </div>
+ </div>
+</div>
 <div class="overlay" id="revealOverlay" role="dialog" aria-modal="true">
  <div class="modal"><div class="eyebrow">PACK OPENED</div><h2 id="revealTitle">Your pulls</h2><p id="revealSubtitle">You found 5 cards.</p><div class="reveal-grid" id="revealGrid"></div><div class="modal-actions"><button class="secondary" id="closeReveal">Back to shop</button><button class="primary" id="openAnother">Open another</button></div></div>
 </div>
