@@ -116,8 +116,11 @@ const CARD_QUOTES = {
  Bluetonium:"Blue static dances beneath a sealed surface."
 };
 const SAVE_KEY="cardVaultSave_v1";
+const PACK_OPEN_CLICKS=5;
 let save=loadSave(),lastPack=null,lastPulls=[],selectedCardId=null;
 let miniGameTimer=null,miniGameTime=15,miniGameScore=0;
+let revealTimer=null;
+let packOpenClicks=0;
 function loadSave(){try{const stored=JSON.parse(localStorage.getItem(SAVE_KEY));if(!stored)return {coins:1000,owned:{},discovered:{},completionRewards:{}};const owned=stored.owned||{};const discovered=stored.discovered||Object.fromEntries(Object.entries(owned).filter(([,copies])=>copies>0).map(([id])=>[id,true]));return {...stored,owned,discovered,completionRewards:stored.completionRewards||{}}}catch{return {coins:1000,owned:{},discovered:{},completionRewards:{}}}}
 function persist(){localStorage.setItem(SAVE_KEY,JSON.stringify(save));renderWallet();renderCollectionCount()}
 function renderWallet(){document.getElementById("coins").textContent=save.coins.toLocaleString()}
@@ -128,7 +131,54 @@ function pullCard(packId){let rarity=chooseWeighted(PACK_ODDS[packId]);let pool=
 function applyCollectionRewards(pulls){let earned=0;for(const card of pulls){const copies=save.owned[card.id]||0;if(!save.discovered[card.id]&&card.rarity==="Secret")earned+=COLLECTION_REWARDS.Secret.discovery;save.discovered[card.id]=true;save.owned[card.id]=copies+1}for(const [rarity,reward] of Object.entries(COLLECTION_REWARDS)){const cards=CARD_POOL.filter(card=>card.rarity===rarity);if(cards.length&&!save.completionRewards[rarity]&&cards.every(card=>save.discovered[card.id])){earned+=reward.completion;save.completionRewards[rarity]=true}}save.coins+=earned;return earned}
 function openPack(packId){const pack=PACKS.find(p=>p.id===packId);if(!pack||save.coins<pack.price){toast("Not enough coins!");return}save.coins-=pack.price;lastPack=pack;lastPulls=Array.from({length:pack.cards},()=>pullCard(packId));const rewards=applyCollectionRewards(lastPulls);persist();renderPacks();showReveal();if(rewards)toast(`Collection rewards: +${rewards.toLocaleString()} coins!`)}
 function cardMarkup(c,qty=0,{locked=false,index=false,concealed=false,interactive=false}={}){const color=concealed?"#9aa8c2":RARITY[c.rarity]?.color||"#aab6c9",name=concealed?"Unknown Ore":c.name,image=concealed?"src/UnknownOre.png":c.image,rarity=concealed?"???":c.rarity.toUpperCase(),interactiveAttrs=interactive?`data-card-id="${escapeAttr(c.id)}" role="button" tabindex="0" aria-label="View ${escapeAttr(c.name)}"`:"";let art=image?`<img src="${escapeAttr(image)}" alt="${escapeAttr(name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="placeholder" style="display:none">${c.symbol||"✦"}</span>`:`<span class="placeholder">${c.symbol||"✦"}</span>`;return `<article class="card${locked?" index-card locked":""}${interactive?" collection-card":""}" ${interactiveAttrs} style="--rarity-color:${color}" title="${concealed?"Undiscovered secret card":escapeAttr(c.name)}"><div class="card-art">${art}</div><div class="card-name">${escapeHtml(name)}</div><div class="card-meta"><span class="rarity">${rarity}</span><span>${qty?`×${qty}`:index?(locked?"Not found":"Found"):c.series||""}</span></div></article>`}
-function showReveal(){document.getElementById("revealTitle").textContent=`${lastPack.name} pulls`;let best=lastPulls.reduce((a,c)=>Object.keys(RARITY).indexOf(c.rarity)>Object.keys(RARITY).indexOf(a.rarity)?c:a,lastPulls[0]);document.getElementById("revealSubtitle").textContent=`${lastPulls.length} cards added to your collection • Best pull: ${best.rarity}!`;document.getElementById("revealGrid").innerHTML=lastPulls.map(c=>cardMarkup(c)).join("");document.getElementById("revealOverlay").classList.add("show")}
+function showReveal(){
+ clearTimeout(revealTimer);
+ packOpenClicks=0;
+ document.getElementById("packOpeningStage").hidden=false;
+ document.getElementById("cardsRevealStage").hidden=true;
+ const packButton=document.getElementById("clickToOpenPack"),packVisual=document.getElementById("packOpeningPack");
+ packButton.disabled=false;packButton.setAttribute("aria-label",`Click the ${lastPack.name} ${PACK_OPEN_CLICKS} times to open it`);
+ packVisual.classList.remove("bump","opening");packVisual.style.setProperty("--pack-glow",lastPack.glow);
+ document.getElementById("packOpeningIcon").src=`src/${encodeURIComponent(lastPack.icon)}.png`;
+ document.getElementById("packOpeningName").textContent=lastPack.name;
+ document.getElementById("revealOverlay").classList.add("show");
+}
+function clickPackToOpen(){
+ if(packOpenClicks>=PACK_OPEN_CLICKS)return;
+ packOpenClicks++;
+ const packVisual=document.getElementById("packOpeningPack");
+ packVisual.classList.remove("bump","opening");
+ void packVisual.offsetWidth;
+ if(packOpenClicks===PACK_OPEN_CLICKS){
+  document.getElementById("clickToOpenPack").disabled=true;
+  packVisual.classList.add("opening");
+  packVisual.addEventListener("animationend",showPackCards,{once:true});
+ }else packVisual.classList.add("bump");
+}
+function showPackCards(){
+ document.getElementById("packOpeningStage").hidden=true;
+ document.getElementById("cardsRevealStage").hidden=false;
+ const rarityOrder=Object.keys(RARITY);
+ const orderedPulls=lastPulls.slice().sort((a,b)=>rarityOrder.indexOf(a.rarity)-rarityOrder.indexOf(b.rarity));
+ const revealGrid=document.getElementById("revealGrid");
+ document.getElementById("revealTitle").textContent=`${lastPack.name} pulls`;
+ document.getElementById("revealSubtitle").textContent="";
+ revealGrid.innerHTML=orderedPulls.map(c=>cardMarkup(c)).join("");
+ const revealCards=revealGrid.querySelectorAll(".card");
+ document.getElementById("openAnother").disabled=true;
+ revealNextCard(orderedPulls,revealCards,0);
+}
+function revealNextCard(pulls,cards,index){
+ const subtitle=document.getElementById("revealSubtitle");
+ if(index>=cards.length){
+  subtitle.textContent=`${pulls.length} cards added to your collection • Best pull: ${pulls[pulls.length-1].rarity}!`;
+  document.getElementById("openAnother").disabled=false;
+  return;
+ }
+ subtitle.textContent=`Card ${index+1} of ${pulls.length} • ${pulls[index].rarity}`;
+ cards[index].classList.add("revealed");
+ revealTimer=setTimeout(()=>revealNextCard(pulls,cards,index+1),500);
+}
 function renderCollection(){let grid=document.getElementById("collectionGrid"),cards=CARD_POOL.filter(c=>save.owned[c.id]);grid.innerHTML=cards.length?cards.map(c=>cardMarkup(c,save.owned[c.id],{interactive:true})).join(""):`<div class="empty">Your collection is waiting to be discovered.<br>Open a pack to find your first card!</div>`}
 function renderCollectionRewards(){document.getElementById("collectionRewards").innerHTML=Object.entries(COLLECTION_REWARDS).filter(([rarity])=>rarity!=="Secret").map(([rarity,reward])=>{const cards=CARD_POOL.filter(card=>card.rarity===rarity),found=cards.filter(card=>save.discovered[card.id]).length,complete=save.completionRewards[rarity],status=complete?"Reward collected":found===cards.length?"Reward pending":"In progress";return `<article class="reward-tier${complete?" complete":""}"><div class="reward-heading" style="--rarity-color:${RARITY[rarity].color}"><h3>${rarity}</h3><span>${found} / ${cards.length}</span></div><p>Full set: <strong>+${reward.completion.toLocaleString()}</strong> coins</p><p>Sell value: <strong>+${reward.duplicate.toLocaleString()}</strong> coins</p><small>${status}</small></article>`}).join("")}
 function renderIndex(){const discovered=CARD_POOL.filter(c=>save.discovered[c.id]).length;document.getElementById("indexStats").textContent=`${discovered} / ${CARD_POOL.length} discovered`;renderCollectionRewards();document.getElementById("indexGrid").innerHTML=CARD_POOL.map(c=>{const qty=save.owned[c.id]||0,found=Boolean(save.discovered[c.id]),concealed=c.rarity==="Secret"&&!found;return cardMarkup(c,qty,{locked:!found,index:true,concealed})}).join("")}
@@ -149,6 +199,7 @@ document.getElementById("sellSelectedCard").addEventListener("click",sellSelecte
 document.getElementById("closeCardDetail").addEventListener("click",closeCardDetails);
 document.getElementById("startMiniGame").addEventListener("click",startMiniGame);
 document.getElementById("crystalTarget").addEventListener("click",()=>{if(miniGameTimer===null)return;miniGameScore=Math.min(miniGameScore+1,30);document.getElementById("gameScore").textContent=miniGameScore;document.getElementById("gameReward").textContent=miniGameScore*10;if(miniGameScore===30)finishMiniGame();else moveGameTarget()});
+document.getElementById("clickToOpenPack").addEventListener("click",clickPackToOpen);
 document.getElementById("closeReveal").onclick=()=>document.getElementById("revealOverlay").classList.remove("show");
 document.getElementById("openAnother").onclick=()=>{document.getElementById("revealOverlay").classList.remove("show");openPack(lastPack.id)};
 renderWallet();renderPacks();renderCollectionCount();

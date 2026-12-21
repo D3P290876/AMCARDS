@@ -53,7 +53,27 @@
  </div>
 </div>
 <div class="overlay" id="revealOverlay" role="dialog" aria-modal="true">
- <div class="modal"><div class="eyebrow">PACK OPENED</div><h2 id="revealTitle">Your pulls</h2><p id="revealSubtitle">You found 5 cards.</p><div class="reveal-grid" id="revealGrid"></div><div class="modal-actions"><button class="secondary" id="closeReveal">Back to shop</button><button class="primary" id="openAnother">Open another</button></div></div>
+ <div class="modal">
+  <section class="pack-opening-stage" id="packOpeningStage" aria-labelledby="packOpeningTitle">
+   <div class="eyebrow">PACK SEALED</div>
+   <h2 id="packOpeningTitle">Click to open pack</h2>
+   <p>Click the pack five times to open it.</p>
+   <button class="pack-opening-button" id="clickToOpenPack" type="button">
+    <span class="pack-opening-pack" id="packOpeningPack">
+     <img id="packOpeningIcon" src="src/Ambrosia.png" alt="">
+     <span class="pack-opening-name" id="packOpeningName">Miner Pack</span>
+     <span class="pack-opening-prompt">CLICK TO OPEN</span>
+    </span>
+   </button>
+  </section>
+  <section class="cards-reveal-stage" id="cardsRevealStage" aria-labelledby="revealTitle" hidden>
+   <div class="eyebrow">PACK OPENED</div>
+   <h2 id="revealTitle">Your pulls</h2>
+   <p id="revealSubtitle">You found 5 cards.</p>
+   <div class="reveal-grid" id="revealGrid"></div>
+   <div class="modal-actions"><button class="secondary" id="closeReveal">Back to shop</button><button class="primary" id="openAnother">Open another</button></div>
+  </section>
+ </div>
 </div>
 <div id="toast"></div>
 </body>
