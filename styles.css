@@ -179,7 +179,7 @@ button {
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   margin-bottom: 26px;
   border: 1px solid var(--line);
   background: rgba(7, 14, 27, 0.92);
@@ -363,6 +363,7 @@ button {
 /* Collection */
 
 #collectionView,
+#indexView,
 #minigameView {
   display: none;
 }
@@ -391,6 +392,11 @@ button {
 .card:hover {
   box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.42);
   transform: translate(-3px, -3px);
+}
+
+.index-card.locked .card-art {
+  filter: grayscale(1);
+  opacity: 0.45;
 }
 
 .card-art {
@@ -724,7 +730,7 @@ footer {
   }
 
   .tabs {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .tab {
@@ -732,7 +738,11 @@ footer {
     border-bottom: 1px solid var(--line);
   }
 
-  .tab:last-child {
+  .tab:nth-child(odd) {
+    border-right: 1px solid var(--line);
+  }
+
+  .tab:nth-last-child(-n + 2) {
     border-bottom: 0;
   }
 
