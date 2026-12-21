@@ -17,14 +17,14 @@ const CARD_POOL = [
  name,rarity,image:`src/${encodeURIComponent(name)}.png`,series:"Minerals"
 }));
 const PACKS = [
- {id:"starter",name:"Starter Pack",price:100,desc:"A little bit of everything. Great for new collectors.",icon:"✦",glow:"#6b8cff",cards:5},
- {id:"premium",name:"Premium Pack",price:250,desc:"Better odds at rare and higher-tier cards.",icon:"✧",glow:"#bd83ff",cards:5},
- {id:"legend",name:"Mythic Pack",price:500,desc:"A high-stakes pack with boosted top-tier odds.",icon:"♛",glow:"#ffd36a",cards:5}
+ {id:"starter",name:"Miner Pack",price:100,desc:"Bunch of rock and shi",icon:"ambroicon",glow:"#6b8cff",cards:5},
+ {id:"premium",name:"Overlord Pack",price:200,desc:"Better rocks",icon:"ambroicon",glow:"#bd83ff",cards:5},
+ {id:"legend",name:"Soup Diet Pack",price:500,desc:"the best tasting ones",icon:"ambroicon",glow:"#ffd36a",cards:5}
 ];
 const PACK_ODDS = {
- starter:{Common:62,Uncommon:25,Rare:10,Epic:2.5,Legendary:.5},
- premium:{Common:40,Uncommon:32,Rare:20,Epic:6,Legendary:2},
- legend:{Common:20,Uncommon:25,Rare:30,Epic:18,Legendary:7}
+ starter:{Common:80,Uncommon:10,Rare:8,Epic:2},
+ premium:{Common:50,Uncommon:30,Rare:14,Epic:5,Legendary:1},
+ legend:{Common:1,Uncommon:25,Rare:54,Epic:15,Legendary:5}
 };
 const SAVE_KEY="cardVaultSave_v1";
 let save=loadSave(),lastPack=null,lastPulls=[];
@@ -44,11 +44,11 @@ function toast(msg){let el=document.getElementById("toast");el.textContent=msg;e
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function escapeAttr(s){return escapeHtml(s)}
 function moveGameTarget(){const board=document.getElementById("gameBoard"),target=document.getElementById("crystalTarget");target.style.left=`${Math.random()*Math.max(0,board.clientWidth-target.offsetWidth)}px`;target.style.top=`${Math.random()*Math.max(0,board.clientHeight-target.offsetHeight)}px`}
-function finishMiniGame(){if(miniGameTimer===null)return;clearInterval(miniGameTimer);miniGameTimer=null;const reward=miniGameScore*2;save.coins+=reward;persist();renderPacks();document.getElementById("crystalTarget").disabled=true;document.getElementById("startMiniGame").disabled=false;document.getElementById("gameResult").textContent=`Time's up! You earned ${reward} coins.`}
-function startMiniGame(){if(miniGameTimer!==null)return;miniGameTime=15;miniGameScore=0;document.getElementById("gameTime").textContent=miniGameTime;document.getElementById("gameScore").textContent=miniGameScore;document.getElementById("gameReward").textContent=0;document.getElementById("gameResult").textContent="Go! Catch the crystal!";const target=document.getElementById("crystalTarget");target.hidden=false;target.disabled=false;document.getElementById("startMiniGame").disabled=true;moveGameTarget();miniGameTimer=setInterval(()=>{miniGameTime--;document.getElementById("gameTime").textContent=miniGameTime;if(miniGameTime<=0)finishMiniGame()},1000)}
+function finishMiniGame(){if(miniGameTimer===null)return;clearInterval(miniGameTimer);miniGameTimer=null;const reward=miniGameScore*10;save.coins+=reward;persist();renderPacks();document.getElementById("crystalTarget").disabled=true;document.getElementById("startMiniGame").disabled=false;document.getElementById("gameResult").textContent=`Time's up! You earned ${reward} coins.`}
+function startMiniGame(){if(miniGameTimer!==null)return;miniGameTime=5;miniGameScore=0;document.getElementById("gameTime").textContent=miniGameTime;document.getElementById("gameScore").textContent=miniGameScore;document.getElementById("gameReward").textContent=0;document.getElementById("gameResult").textContent="Click thy coin bitch";const target=document.getElementById("crystalTarget");target.hidden=false;target.disabled=false;document.getElementById("startMiniGame").disabled=true;moveGameTarget();miniGameTimer=setInterval(()=>{miniGameTime--;document.getElementById("gameTime").textContent=miniGameTime;if(miniGameTime<=0)finishMiniGame()},1000)}
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));["shopView","collectionView","minigameView"].forEach(id=>document.getElementById(id).style.display=id===`${t.dataset.tab}View`?"block":"none");if(t.dataset.tab==="collection")renderCollection()}));
 document.getElementById("startMiniGame").addEventListener("click",startMiniGame);
-document.getElementById("crystalTarget").addEventListener("click",()=>{if(miniGameTimer===null)return;miniGameScore=Math.min(miniGameScore+1,30);document.getElementById("gameScore").textContent=miniGameScore;document.getElementById("gameReward").textContent=miniGameScore*2;if(miniGameScore===30)finishMiniGame();else moveGameTarget()});
+document.getElementById("crystalTarget").addEventListener("click",()=>{if(miniGameTimer===null)return;miniGameScore=Math.min(miniGameScore+1,30);document.getElementById("gameScore").textContent=miniGameScore;document.getElementById("gameReward").textContent=miniGameScore*10;if(miniGameScore===30)finishMiniGame();else moveGameTarget()});
 document.getElementById("closeReveal").onclick=()=>document.getElementById("revealOverlay").classList.remove("show");
 document.getElementById("openAnother").onclick=()=>{document.getElementById("revealOverlay").classList.remove("show");openPack(lastPack.id)};
 renderWallet();renderPacks();renderCollectionCount();

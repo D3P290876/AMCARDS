@@ -10,10 +10,10 @@
 <body>
 <header><div class="logo">CARD<span>VAULT</span></div><div class="wallet"><img class="coin-icon" src="src/Coin.png" alt=""><span id="coins">1,000</span> coins</div></header>
 <main>
- <div class="hero"><div class="eyebrow">COLLECT • DISCOVER • COMPLETE</div><h1>Find your next favorite.</h1><p>Open packs, chase rare pulls, and build your collection.</p></div>
+ <div class="hero"><div class="eyebrow"></div><h1>Unpack your favorite ores!</h1><p>Solarium best ore</p></div>
  <nav class="tabs"><button class="tab active" data-tab="shop">Pack Shop</button><button class="tab" data-tab="collection">My Collection <span id="ownedCount">(0)</span></button><button class="tab" data-tab="minigame">Coin Game</button></nav>
  <section id="shopView">
-  <div class="section-title"><h2>Available packs</h2><small>Each pack contains 5 cards</small></div>
+  <div class="section-title"><h2>Current packs</h2><small>Each pack contains 5 cards</small></div>
   <div class="pack-grid" id="packGrid"></div>
  </section>
  <section id="collectionView">
@@ -21,15 +21,15 @@
   <div class="collection-grid" id="collectionGrid"></div>
  </section>
  <section id="minigameView">
-  <div class="section-title"><h2>Coin Catch</h2><small>Earn up to 60 coins per round</small></div>
+  <div class="section-title"><h2></h2><small></small></div>
   <div class="game-panel">
-   <p>Catch the coin as many times as you can in 15 seconds. Each catch earns 2 coins.</p>
+   <p>Click the coin for coins, you have 15 seconds. Each click earns you 10 coins.</p>
    <div class="game-stats"><span>Time <strong><span id="gameTime">15</span>s</strong></span><span>Catches <strong id="gameScore">0</strong>/30</span><span>Reward <strong><span id="gameReward">0</span> coins</strong></span></div>
    <div class="game-board" id="gameBoard"><button class="game-target" id="crystalTarget" type="button" aria-label="Catch the coin" hidden><img src="src/Coin.png" alt=""></button></div>
-   <div class="game-controls"><button class="primary" id="startMiniGame" type="button">Start game</button><span id="gameResult" role="status" aria-live="polite">Ready when you are!</span></div>
+   <div class="game-controls"><button class="primary" id="startMiniGame" type="button">Start game</button><span id="gameResult" role="status" aria-live="polite"></span></div>
   </div>
  </section>
- <footer>Card Vault demo • Progress saves automatically in this browser</footer>
+ <footer>AM Packs</footer>
 </main>
 <div class="overlay" id="revealOverlay" role="dialog" aria-modal="true">
  <div class="modal"><div class="eyebrow">PACK OPENED</div><h2 id="revealTitle">Your pulls</h2><p id="revealSubtitle">You found 5 cards.</p><div class="reveal-grid" id="revealGrid"></div><div class="modal-actions"><button class="secondary" id="closeReveal">Back to shop</button><button class="primary" id="openAnother">Open another</button></div></div>
