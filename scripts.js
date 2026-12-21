@@ -7,11 +7,11 @@ const RARITY = {
   Legendary: {weight:.5, color:"#ffb300", label:"LEGENDARY"} 
 };
 const CARD_POOL = [
- ...["Alexandrite","Ambrosia","Amethyst","Antimatter","Azure","Baryte","Boomite","Coal","Coin","Constellatium","Copper","Corium","Darkmatter","Diamond","Dragonglass","Dragonstone","Element V","Emerald","Firecrystal","Frawstbyte","Frightstone","Frostarium","Garnet","Giftium","Gingerbreadium","Gold","Havium","Illuminunium","Iron","Kappa","Mightstone","Mithril","Moonstone","Newtonium","Nightmarium","Nihilium","Noobite","Nullstone","Opal","Orichalcum"].map(name=>({name,rarity:"Common"})),
- ...["Painite","Peppermintium","Platinum","Plutonium","Promethium","Pumpkinite","Rainbonite","Redmatter","Ruby","Sapphire","Serendibite","Shadow Metal","Silver","Sinistyte E","Sinistyte K","Sinistyte L","Sinistyte M","Sinistyte S"].map(name=>({name,rarity:"Uncommon"})),
- ...["Solarium","Soulstone","Stellarite","Stone","Sulfur","Symmetrium","Titanium","Topaz"].map(name=>({name,rarity:"Rare"})),
- ...["Tungsten","Twitchite","Unobtainium","Uranium"].map(name=>({name,rarity:"Epic"})),
- ...["Valhalum","Yunium"].map(name=>({name,rarity:"Legendary"}))
+ ...["Boomite","Coal","Silver","Stone","Copper","Sapphire","Diamond","Dragonstone","Ruby","Emerald","Gold","Iron","Opal",].map(name=>({name,rarity:"Common"})),
+ ...["Painite","Topaz","Baryte","Sinistyte M","Amethyst","Platinum","Dragonglass","Uranium","Frostarium","Orichalcum","Newtonium","Mightstone","Frightstone","Sulfur",].map(name=>({name,rarity:"Uncommon"})),
+ ...["Alexandrite","Tungsten","Azure","Antimatter","Soulstone","Corium","Firecrystal","Garnet","Nullstone","Frawstbyte","Giftium","Moonstone","Gingerbreadium","Darkmatter","Plutonium","Stellarite","Redmatter","Rainbonite","Serendibite","Sinistyte L",].map(name=>({name,rarity:"Rare"})),
+ ...["Solarium","Sinistyte E","Symmetrium","Titanium","Sinistyte S","Peppermintium","Promethium","Havium","Illuminunium","Mithril","Noobite",].map(name=>({name,rarity:"Epic"})),
+ ...["Valhalum","Yunium","Unobtainium","Ambrosia","Shadow Metal","Sinistyte K","Pumpkinite","Constellatium","Coin","Twitchite","Element V","Kappa","Nightmarium","Nihilium",].map(name=>({name,rarity:"Legendary"}))
 ].map(({name,rarity})=>({
  id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),
  name,rarity,image:`src/${encodeURIComponent(name)}.png`,series:"Minerals"
