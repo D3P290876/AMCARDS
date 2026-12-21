@@ -1,10 +1,10 @@
 /* Card art is loaded from src/; rarity weights are configured in RARITY. */
 const RARITY = {
-  Common:    {weight:62, color:"#aab6c9", label:"COMMON"},
-  Uncommon:  {weight:25, color:"#63d5a2", label:"UNCOMMON"},
-  Rare:      {weight:10, color:"#65a7ff", label:"RARE"},
+  Common:    {weight:62, color:"#b5b5b5", label:"COMMON"},
+  Uncommon:  {weight:25, color:"#1eda4a", label:"UNCOMMON"},
+  Rare:      {weight:10, color:"#2c85fa", label:"RARE"},
   Epic:      {weight:2.5, color:"#c18aff", label:"EPIC"},
-  Legendary: {weight:.5, color:"#ffd36a", label:"LEGENDARY"}
+  Legendary: {weight:.5, color:"#ffb300", label:"LEGENDARY"} 
 };
 const CARD_POOL = [
  ...["Alexandrite","Ambrosia","Amethyst","Antimatter","Azure","Baryte","Boomite","Coal","Coin","Constellatium","Copper","Corium","Darkmatter","Diamond","Dragonglass","Dragonstone","Element V","Emerald","Firecrystal","Frawstbyte","Frightstone","Frostarium","Garnet","Giftium","Gingerbreadium","Gold","Havium","Illuminunium","Iron","Kappa","Mightstone","Mithril","Moonstone","Newtonium","Nightmarium","Nihilium","Noobite","Nullstone","Opal","Orichalcum"].map(name=>({name,rarity:"Common"})),
