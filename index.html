@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Card Vault — Pack Opening</title>
+<title>Azure Mines Packs</title>
 <link rel="stylesheet" href="styles.css">
 <script src="scripts.js" defer></script>
 </head>
 <body>
-<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true"></span>CARD<span>VAULT</span></div><div class="wallet"><img class="coin-icon" src="src/Coin.png" alt=""><span id="coins">1,000</span> coins</div></header>
+<header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true"></span>Azure Mines Packs<span></span></div><div class="wallet"><img class="coin-icon" src="src/Coin.png" alt=""><span id="coins">1,000</span> coins</div></header>
 <main class="shell">
- <div class="hero"><div><div class="eyebrow">AM Mineral Exchange</div><h1>Unpack rare ores</h1><p>Open packs, build your collection, and hunt the vault's rarest finds.</p></div><div class="hero-badge"><strong>5</strong><span>Cards per pack</span></div></div>
- <nav class="tabs"><button class="tab active" data-tab="shop">Pack Shop</button><button class="tab" data-tab="collection">My Collection <span id="ownedCount">(0)</span></button><button class="tab" data-tab="index">Card Index</button><button class="tab" data-tab="minigame">Coin Game</button></nav>
+ <div class="hero"><div><div class="eyebrow"></div><h2>Welcome to AM Packs!</h><p>AM Packs is a card opening game with every ore in the game being a card! There are some exceptions to that, but you just collect ore cards for fun! You start off with some coins already, but to gain more you must go to the games section. Have fun and enjoy this project created by Kings and D3! </p></div><div class="hero-badge"><strong></strong><span></span></div></div>
+ <nav class="tabs"><button class="tab active" data-tab="shop">Packs</button><button class="tab" data-tab="collection">Your Collection <span id="ownedCount">(0)</span></button><button class="tab" data-tab="index">Ore Index</button><button class="tab" data-tab="minigame">Minigames</button></nav>
  <section id="shopView">
-  <div class="section-title"><h2>Current packs</h2><small>Each pack contains 5 cards</small></div>
+  <div class="section-title"><h2>All packs</h2><small>t?</small></div>
   <div class="pack-grid" id="packGrid"></div>
  </section>
  <section id="collectionView">
@@ -21,14 +21,15 @@
   <div class="collection-grid" id="collectionGrid"></div>
  </section>
  <section id="indexView">
-  <div class="section-title"><h2>Card Index</h2><small id="indexStats">0 / 0 discovered</small></div>
+  <div class="section-title"><h2>Ore Index</h2><small id="indexStats">0 / 0 discovered</small></div>
   <div class="reward-grid" id="collectionRewards" aria-live="polite"></div>
   <div class="collection-grid" id="indexGrid"></div>
  </section>
  <section id="minigameView">
   <div class="section-title"><h2></h2><small></small></div>
   <div class="game-panel">
-   <p>Click the coin for coins, you have 15 seconds. Each click earns you 10 coins.</p>
+   <p><h1>Click The Coin Game</p>
+<p><h2>Once the game is started you must click the coin icon, every click yields 10 coins.</p>
    <div class="game-stats"><span>Time <strong><span id="gameTime">15</span>s</strong></span><span>Catches <strong id="gameScore">0</strong>/30</span><span>Reward <strong><span id="gameReward">0</span> coins</strong></span></div>
    <div class="game-board" id="gameBoard"><button class="game-target" id="crystalTarget" type="button" aria-label="Catch the coin" hidden><img src="src/Coin.png" alt=""></button></div>
    <div class="game-controls"><button class="primary" id="startMiniGame" type="button">Start game</button><span id="gameResult" role="status" aria-live="polite"></span></div>
@@ -40,7 +41,7 @@
  <div class="card-detail">
   <div id="cardDetailCard"></div>
   <div class="card-detail-info">
-   <div class="eyebrow">Collection card</div>
+   <div class="eyebrow">Collection</div>
    <h2 id="cardDetailName"></h2>
    <p class="card-detail-rarity" id="cardDetailRarity"></p>
    <blockquote class="card-detail-quote" id="cardDetailQuote"></blockquote>
@@ -55,23 +56,23 @@
 <div class="overlay" id="revealOverlay" role="dialog" aria-modal="true">
  <div class="modal">
   <section class="pack-opening-stage" id="packOpeningStage" aria-labelledby="packOpeningTitle">
-   <div class="eyebrow">PACK SEALED</div>
-   <h2 id="packOpeningTitle">Click to open pack</h2>
-   <p>Click the pack five times to open it.</p>
+   <div class="eyebrow"></div>
+   <h2 id="packOpeningTitle">Click!</h2>
+   <p>You must click five times to open a pack.</p>
    <button class="pack-opening-button" id="clickToOpenPack" type="button">
     <span class="pack-opening-pack" id="packOpeningPack">
      <img id="packOpeningIcon" src="src/Ambrosia.png" alt="">
      <span class="pack-opening-name" id="packOpeningName">Miner Pack</span>
-     <span class="pack-opening-prompt">CLICK TO OPEN</span>
+     <span class="pack-opening-prompt">BZURE AINES</span>
     </span>
    </button>
   </section>
   <section class="cards-reveal-stage" id="cardsRevealStage" aria-labelledby="revealTitle" hidden>
-   <div class="eyebrow">PACK OPENED</div>
+   <div class="eyebrow"></div>
    <h2 id="revealTitle">Your pulls</h2>
    <p id="revealSubtitle">You found 5 cards.</p>
    <div class="reveal-grid" id="revealGrid"></div>
-   <div class="modal-actions"><button class="secondary" id="closeReveal">Back to shop</button><button class="primary" id="openAnother">Open another</button></div>
+   <div class="modal-actions"><button class="secondary" id="closeReveal">Back</button><button class="primary" id="openAnother">Purchase another</button></div>
   </section>
  </div>
 </div>

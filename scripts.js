@@ -19,9 +19,9 @@ const CARD_POOL = [
  name,rarity,image:`src/${encodeURIComponent(name)}.png`,series:"Minerals"
 }));
 const PACKS = [
- {id:"starter",name:"Miner Pack",price:100,desc:"A reliable mix of common and uncommon minerals.",icon:"Ambrosia",glow:"#6b8cff",cards:5},
- {id:"premium",name:"Overlord Pack",price:200,desc:"A stronger pack with improved rare odds.",icon:"Ambrosia",glow:"#bd83ff",cards:5},
- {id:"legend",name:"Soup Diet Pack",price:500,desc:"The vault's highest-value mineral assortment.",icon:"Ambrosia",glow:"#ffd36a",cards:5}
+ {id:"starter",name:"Miner Pack",price:100,desc:"Mainly commons/uncommons, small chance for Epic cards.",icon:"Ambrosia",glow:"#6b8cff",cards:5},
+ {id:"premium",name:"Overlord Pack",price:200,desc:"Better odds for Rare, Epics, and small chance for legendaries",icon:"Ambrosia",glow:"#bd83ff",cards:5},
+ {id:"legend",name:"Soup Diet Pack",price:500,desc:"Much better odds for Epic/Legendaary cards",icon:"Ambrosia",glow:"#ffd36a",cards:5}
 ];
 const PACK_ODDS = {
  starter:{Common:80,Uncommon:10,Rare:8,Epic:2,},
