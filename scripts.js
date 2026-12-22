@@ -113,7 +113,7 @@ const CARD_QUOTES = {
  "ÆIUM":"AE WILL TAKE OVER AE WILL TAKE OVER AE WILL TAKE OVER AE WILL TAKE OVER",
  danfanPFP:"A dissappointment.",
  AntiKappa:"You found a shiny!",
- Bluetonium:"Taiga eyes you from afar...."
+ Bluetonium:"Taiga Isaka eyes you from afar...."
 };
 const SAVE_KEY="cardVaultSave_v1";
 const PACK_OPEN_CLICKS=5;
@@ -191,7 +191,7 @@ function escapeAttr(s){return escapeHtml(s)}
 function moveGameTarget(){const board=document.getElementById("gameBoard"),target=document.getElementById("crystalTarget");target.style.left=`${Math.random()*Math.max(0,board.clientWidth-target.offsetWidth)}px`;target.style.top=`${Math.random()*Math.max(0,board.clientHeight-target.offsetHeight)}px`}
 function finishMiniGame(){if(miniGameTimer===null)return;clearInterval(miniGameTimer);miniGameTimer=null;const reward=miniGameScore*1000000;save.coins+=reward;persist();renderPacks();document.getElementById("crystalTarget").disabled=true;document.getElementById("startMiniGame").disabled=false;document.getElementById("gameResult").textContent=`Time's up! You earned ${reward} coins.`}
 function startMiniGame(){if(miniGameTimer!==null)return;miniGameTime=15;miniGameScore=0;document.getElementById("gameTime").textContent=miniGameTime;document.getElementById("gameScore").textContent=miniGameScore;document.getElementById("gameReward").textContent=0;document.getElementById("gameResult").textContent="Catch the coin!";const target=document.getElementById("crystalTarget");target.hidden=false;target.disabled=false;document.getElementById("startMiniGame").disabled=true;moveGameTarget();miniGameTimer=setInterval(()=>{miniGameTime--;document.getElementById("gameTime").textContent=miniGameTime;if(miniGameTime<=0)finishMiniGame()},1000)}
-document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));["shop","collection","index","minigame"].forEach(tab=>document.getElementById(`${tab}View`).style.display=tab===t.dataset.tab?"block":"none");if(t.dataset.tab==="collection")renderCollection();if(t.dataset.tab==="index")renderIndex()}));
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));["shop","collection","index","minigame","welcome"].forEach(tab=>document.getElementById(`${tab}View`).style.display=tab===t.dataset.tab?"block":"none");if(t.dataset.tab==="collection")renderCollection();if(t.dataset.tab==="index")renderIndex()}));
 const collectionGrid=document.getElementById("collectionGrid");
 collectionGrid.addEventListener("click",event=>{const card=event.target.closest("[data-card-id]");if(card)showCardDetails(card.dataset.cardId)});
 collectionGrid.addEventListener("keydown",event=>{if(event.key!=="Enter"&&event.key!==" ")return;const card=event.target.closest("[data-card-id]");if(card){event.preventDefault();showCardDetails(card.dataset.cardId)}});
