@@ -5,7 +5,8 @@ const RARITY = {
   Rare:      {weight:10, color:"#2c85fa", label:"RARE"},
   Epic:      {weight:2.5, color:"#c18aff", label:"EPIC"},
   Legendary: {weight:.5, color:"#ffb300", label:"LEGENDARY"},
-  Secret:    {weight:.05, color:"#ff4fd8", label:"SECRET"}
+  Secret:    {weight:.05, color:"#ff4fd8", label:"SECRET"},
+  Meme:      {color:"#000000", label:"MEME"}
 };
 const CARD_POOL = [
  ...["Stone","Coal","Boomite","Silver","Iron","Copper","Sapphire","Ruby","Sulfur","Emerald","Dragonstone","Gold","Dragonglass","Topaz","Nullstone","Diamond","Frightstone","Uranium","Serendibite","Opal",].map(name=>({name,rarity:"Common"})),
@@ -13,10 +14,11 @@ const CARD_POOL = [
  ...["Frawstbyte","Antimatter","Sinistyte M","Firecrystal","Azure","Gingerbreadium","Sinistyte L","Peppermintium","Giftium","Promethium","Constellatium","Rainbonite","Corium","Alexandrite",].map(name=>({name,rarity:"Rare"})),
  ...["Sinistyte E","Sinistyte S","Noobite","Redmatter","Orichalcum","Moonstone","Garnet","Soulstone","Yunium","Mithril","Titanium","Shadow Metal","Tungsten",].map(name=>({name,rarity:"Epic"})),
  ...["Nightmarium","Solarium","Illuminunium","Symmetrium","Pumpkinite","Kappa","Nihilium","Valhalum","Element V","Havium","Twitchite","Ambrosia","Coin","Unobtainium",].map(name=>({name,rarity:"Legendary"})),
- ...["Sinistyte K","Samburned","ÆIUM","danfanPFP","AntiKappa","Bluetonium",].map(name=>({name,rarity:"Secret"}))
+ ...["Sinistyte K","Samburned","ÆIUM","danfanPFP","AntiKappa","Bluetonium",].map(name=>({name,rarity:"Secret"})),
+ ...["carchamp"].map(name=>({name,rarity:"Meme"})),
 ].map(({name,rarity})=>({
  id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),
- name,rarity,image:`src/${encodeURIComponent(name)}.png`,series:"Minerals"
+ name,rarity,image:`src/${encodeURIComponent(name)}.png`,series:"ore (duh)"
 }));
 const PACKS = [
  {id:"starter",name:"Miner Pack",price:100,desc:"Mainly commons/uncommons, small chance for Epic cards.",icon:"Ambrosia",glow:"#6b8cff",cards:5},
@@ -26,7 +28,7 @@ const PACKS = [
 const PACK_ODDS = {
  starter:{Common:80,Uncommon:10,Rare:8,Epic:2,},
  premium:{Common:50,Uncommon:30,Rare:14,Epic:5,Legendary:0.8,Secret:0.05},
- legend:{Common:1,Uncommon:25,Rare:54,Epic:15,Legendary:4.5,Secret:0.5}
+ legend:{Common:1,Uncommon:25,Rare:54,Epic:12,Legendary:4.5,Secret:0.25,Meme:0.01}
 };
 const COLLECTION_REWARDS = {
  Common:{completion:500,duplicate:10},
@@ -34,7 +36,8 @@ const COLLECTION_REWARDS = {
  Rare:{completion:2500,duplicate:50},
  Epic:{completion:3000,duplicate:100},
  Legendary:{completion:5000,duplicate:200},
- Secret:{completion:10000,duplicate:1000,discovery:2500}
+ Secret:{completion:10000,duplicate:1000,discovery:2500},
+ Meme:{completion:10000,duplicate:5000,discovery:5000}
 };
 const CARD_QUOTES = {
  Stone:"It's everywhere you look.",
@@ -113,7 +116,8 @@ const CARD_QUOTES = {
  "ÆIUM":"AE WILL TAKE OVER AE WILL TAKE OVER AE WILL TAKE OVER AE WILL TAKE OVER",
  danfanPFP:"A dissappointment.",
  AntiKappa:"You found a shiny!",
- Bluetonium:"Taiga Isaka eyes you from afar...."
+ Bluetonium:"Taiga Isaka eyes you from afar....",
+ carchamp: "KACHOWWWWWWWWWW"
 };
 const SAVE_KEY="cardVaultSave_v1";
 const PACK_OPEN_CLICKS=5;
@@ -190,7 +194,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 function escapeAttr(s){return escapeHtml(s)}
 function moveGameTarget(){const board=document.getElementById("gameBoard"),target=document.getElementById("crystalTarget");target.style.left=`${Math.random()*Math.max(0,board.clientWidth-target.offsetWidth)}px`;target.style.top=`${Math.random()*Math.max(0,board.clientHeight-target.offsetHeight)}px`}
 function finishMiniGame(){if(miniGameTimer===null)return;clearInterval(miniGameTimer);miniGameTimer=null;const reward=miniGameScore*1000000;save.coins+=reward;persist();renderPacks();document.getElementById("crystalTarget").disabled=true;document.getElementById("startMiniGame").disabled=false;document.getElementById("gameResult").textContent=`Time's up! You earned ${reward} coins.`}
-function startMiniGame(){if(miniGameTimer!==null)return;miniGameTime=15;miniGameScore=0;document.getElementById("gameTime").textContent=miniGameTime;document.getElementById("gameScore").textContent=miniGameScore;document.getElementById("gameReward").textContent=0;document.getElementById("gameResult").textContent="Catch the coin!";const target=document.getElementById("crystalTarget");target.hidden=false;target.disabled=false;document.getElementById("startMiniGame").disabled=true;moveGameTarget();miniGameTimer=setInterval(()=>{miniGameTime--;document.getElementById("gameTime").textContent=miniGameTime;if(miniGameTime<=0)finishMiniGame()},1000)}
+function startMiniGame(){if(miniGameTimer!==null)return;miniGameTime=5;miniGameScore=0;document.getElementById("gameTime").textContent=miniGameTime;document.getElementById("gameScore").textContent=miniGameScore;document.getElementById("gameReward").textContent=0;document.getElementById("gameResult").textContent="Catch the coin!";const target=document.getElementById("crystalTarget");target.hidden=false;target.disabled=false;document.getElementById("startMiniGame").disabled=true;moveGameTarget();miniGameTimer=setInterval(()=>{miniGameTime--;document.getElementById("gameTime").textContent=miniGameTime;if(miniGameTime<=0)finishMiniGame()},1000)}
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));["shop","collection","index","minigame","welcome"].forEach(tab=>document.getElementById(`${tab}View`).style.display=tab===t.dataset.tab?"block":"none");if(t.dataset.tab==="collection")renderCollection();if(t.dataset.tab==="index")renderIndex()}));
 const collectionGrid=document.getElementById("collectionGrid");
 collectionGrid.addEventListener("click",event=>{const card=event.target.closest("[data-card-id]");if(card)showCardDetails(card.dataset.cardId)});
