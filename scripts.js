@@ -21,25 +21,29 @@ const CARD_POOL = [
  name,rarity,image:`src/${encodeURIComponent(name)}.png`,series:"ore (duh)"
 }));
 const PACKS = [
- {id:"starter",name:"Miner Pack",price:100,desc:"Mainly commons/uncommons, small chance for Epic cards.",icon:"Ambrosia",glow:"#6b8cff",cards:5},
- {id:"premium",name:"Overlord Pack",price:200,desc:"Better odds for Rare, Epics, and small chance for legendaries",icon:"Ambrosia",glow:"#bd83ff",cards:5},
- {id:"legend",name:"Soup Diet Pack",price:500,desc:"Much better odds for Epic/Legendaary cards",icon:"Ambrosia",glow:"#ffd36a",cards:5},
- {id:"Meme",name:"Meme Pack",price:500,desc:"Mostly meme cards in this pack, with smaller chances of legendary cards",icon:"Ambrosia",cards:5}
+ {id:"starter",name:"Miner Pack",price:100,desc:"Mainly commons/uncommons, small chance for Epic cards.",icon:"Ambrosia",glow:"#a9a9a9",cards:5},
+ {id:"premium",name:"Overlord Pack",price:200,desc:"Better odds for Rare, Epics, and small chance for legendaries",icon:"Ambrosia",glow:"#ff0000",cards:5},
+ {id:"legend",name:"Deity Pack",price:500,desc:"Much better odds for Epic/Legendaary cards",icon:"Ambrosia",glow:"#a705ff",cards:5},
+ {id:"Meme",name:"Meme Pack",price:500,desc:"Like the Deity Pack, but Meme cards replace Legendaries.",icon:"Ambrosia",glow:"#eee53e", cards:5},
+ {id: "Soupdiet", name: "Soup Diet Pack", price:1000, desc:"The best odds for the most rare cards!", icon:"Ambrosia",glow:"#d650ff", cards:5},
+ {id: "Superpack", name: "Souper Soup Diet Pack", price:5000, desc:"Open 5 Soup Diet Packs at once.", icon:"Ambrosia",glow:"#d650ff", cards:25},
 ];
 const PACK_ODDS = {
  starter:{Common:80,Uncommon:10,Rare:8,Epic:2,},
  premium:{Common:50,Uncommon:30,Rare:14,Epic:5,Legendary:0.8,Secret:0.05},
- legend:{Common:1,Uncommon:25,Rare:54,Epic:12,Legendary:4.5,Secret:0.25},
- Meme:{Meme:98.75,Legendary:1,Secret:0.25}
+ legend:{Common:1,Uncommon:25,Rare:57.4,Epic:12,Legendary:4.5,Secret:0.1},
+ Meme:{Common:1,Uncommon:25, Rare:57.4, Epic:12, Meme:4.5, Secret:0.1},
+ Soupdiet:{Uncommon:15, Rare:56.8, Epic:22, Legendary:6, Secret:0.2},
+ Superpack:{Uncommon:15, Rare:56.8, Epic:22, Legendary:6, Secret:0.2},
 };
 const COLLECTION_REWARDS = {
  Common:{completion:500,duplicate:10},
  Uncommon:{completion:1250,duplicate:25},
  Rare:{completion:2500,duplicate:50},
  Epic:{completion:3000,duplicate:100},
- Legendary:{completion:5000,duplicate:200},
+ Legendary:{completion:5000,duplicate:250},
  Secret:{completion:10000,duplicate:1000,discovery:2500},
- Meme:{completion:2500,duplicate:250,discovery:100}
+ Meme:{completion:5000,duplicate:250,discovery:250}
 };
 const CARD_QUOTES = {
  Stone:"It's everywhere you look.",
