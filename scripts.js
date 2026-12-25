@@ -15,7 +15,7 @@ const CARD_POOL = [
  ...["Sinistyte E","Sinistyte S","Noobite","Redmatter","Orichalcum","Moonstone","Garnet","Soulstone","Yunium","Mithril","Titanium","Shadow Metal","Tungsten",].map(name=>({name,rarity:"Epic"})),
  ...["Nightmarium","Solarium","Illuminunium","Symmetrium","Pumpkinite","Kappa","Nihilium","Valhalum","Element V","Havium","Twitchite","Ambrosia","Coin","Unobtainium",].map(name=>({name,rarity:"Legendary"})),
  ...["Sinistyte K","Samburned","ÆIUM","danfanPFP","AntiKappa","Bluetonium",].map(name=>({name,rarity:"Secret"})),
- ...["carchamp"].map(name=>({name,rarity:"Meme"})),
+ ...["carchamp","boopsboops","deadium","moon fries","outoforderfoxium","sloarium","waltuhbottle","hunchbackgamer","Shrek Harvey"].map(name=>({name,rarity:"Meme"})),
 ].map(({name,rarity})=>({
  id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),
  name,rarity,image:`src/${encodeURIComponent(name)}.png`,series:"ore (duh)"
@@ -119,7 +119,15 @@ const CARD_QUOTES = {
  danfanPFP:"A dissappointment.",
  AntiKappa:"You found a shiny!",
  Bluetonium:"Taiga Aisaka eyes you from afar....",
- carchamp: "KACHOWWWWWWWWWW"
+ carchamp: "KACHOWWWWWWWWWW",
+ boopsboops: "true...",
+ deadium:"when someone says they have ambro but it's not for trade",
+ "moon fries":"I WAS GONNA RISE TO THE SKY",
+ outoforderfoxium:"*bulbmin stare*",
+ sloarium:"Can you spot all the Solarium?",
+ waltuhbottle:"waltuhhhhhhhhhh",
+ hunchbackgamer:" 'truegamer mining the 6th secret underwater ore' - Supermanomanman (4/14/25)",
+ "Shrek Harvey":"The goat"
 };
 const SAVE_KEY="cardVaultSave_v1";
 const PACK_OPEN_CLICKS=5;
