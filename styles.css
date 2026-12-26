@@ -153,7 +153,7 @@ button {
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   margin-bottom: 26px;
   border: 1px solid var(--line);
   background: rgba(7, 14, 27, 0.92);
@@ -398,9 +398,86 @@ button {
 
 #collectionView,
 #indexView,
+#achievementsView,
 #minigameView,
 #welcomeView {
   display: none;
+}
+
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.achievement {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 112px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: rgba(8, 15, 29, 0.9);
+  filter: grayscale(0.85);
+  opacity: 0.58;
+}
+
+.achievement.unlocked {
+  border-color: rgba(200, 255, 0, 0.58);
+  background: linear-gradient(145deg, rgba(200, 255, 0, 0.09), rgba(8, 15, 29, 0.96));
+  filter: none;
+  opacity: 1;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.24);
+}
+
+.achievement-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border: 2px solid #69758a;
+  border-radius: 50%;
+  background: #18243b;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 950;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.achievement.unlocked .achievement-icon {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: var(--ink);
+  box-shadow: 0 0 18px rgba(200, 255, 0, 0.24);
+}
+
+.achievement-info h3,
+.achievement-info p,
+.achievement-info small {
+  margin: 0;
+}
+
+.achievement-info h3 {
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.achievement-info p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.achievement-info small {
+  display: block;
+  margin-top: 8px;
+  color: var(--lime);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .collection-grid {
@@ -427,6 +504,22 @@ button {
 .card:hover {
   box-shadow: 10px 10px 0 rgba(0, 0, 0, 0.42);
   transform: translate(-3px, -3px);
+}
+
+.new-card-badge {
+  position: absolute;
+  z-index: 1;
+  top: 9px;
+  right: 9px;
+  padding: 4px 6px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 950;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
 }
 
 .index-card.locked .card-art {
@@ -587,6 +680,126 @@ button {
   font-size: 13px;
   font-weight: 800;
   text-align: center;
+}
+
+.blackjack-panel {
+  margin-top: 28px;
+}
+
+.blackjack-panel > h2 {
+  margin: 0 0 6px;
+  color: var(--gold);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.blackjack-panel > p {
+  color: var(--muted);
+  text-align: center;
+}
+
+.blackjack-table {
+  display: grid;
+  gap: 18px;
+  margin: 18px 0;
+}
+
+.blackjack-hand {
+  min-height: 120px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: rgba(22, 54, 48, 0.52);
+}
+
+.blackjack-hand h3 {
+  margin: 0 0 10px;
+  color: var(--paper);
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.blackjack-hand h3 span {
+  margin-left: 6px;
+  color: var(--gold);
+}
+
+.playing-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 78px;
+}
+
+.playing-card {
+  display: flex;
+  flex: 0 0 54px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 76px;
+  border: 1px solid #d7dfed;
+  border-radius: 5px;
+  background: #f4f6fb;
+  color: #172033;
+  font-size: 20px;
+  font-weight: 900;
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.25);
+}
+
+.playing-card span:last-child {
+  font-size: 17px;
+}
+
+.playing-card.red-suit {
+  color: #d32945;
+}
+
+.playing-card.card-back {
+  border: 2px solid #d7dfed;
+  background: repeating-linear-gradient(45deg, #263a60 0 5px, #344c77 5px 10px);
+  color: var(--paper);
+}
+
+.blackjack-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.blackjack-controls label {
+  color: var(--paper);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.blackjack-controls input {
+  width: 110px;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: #0b1426;
+  color: var(--paper);
+}
+
+.blackjack-controls button {
+  min-width: 82px;
+  padding: 8px 14px;
+}
+
+.blackjack-controls button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.blackjack-result {
+  min-height: 24px;
+  margin: 16px 0 0;
+  color: var(--lime) !important;
+  font-weight: 800;
 }
 
 @keyframes coin-pulse {
@@ -900,6 +1113,10 @@ footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .achievement-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .reveal-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -961,6 +1178,10 @@ footer {
 
   .collection-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .achievement-grid {
+    grid-template-columns: 1fr;
   }
 
   .game-stats {

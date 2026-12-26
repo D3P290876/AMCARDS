@@ -123,7 +123,7 @@ const CARD_QUOTES = {
  danfanPFP:"A dissappointment.",
  AntiKappa:"You found a shiny!",
  Bluetonium:"Taiga Aisaka eyes you from afar....",
- carchamp: "KACHOWWWWWWWWWW",
+ carchamp: "IS THAT MCQUEEN????",
  boopsboops: "true...",
  deadium:"when someone says they have ambro but it's not for trade",
  "moon fries":"I WAS GONNA RISE TO THE SKY",
@@ -135,20 +135,42 @@ const CARD_QUOTES = {
 };
 const SAVE_KEY="cardVaultSave_v1";
 const PACK_OPEN_CLICKS=5;
-let save=loadSave(),lastPack=null,lastPulls=[],selectedCardId=null;
+const ACHIEVEMENTS=[
+ {id:"first-card",name:"First Find",description:"Discover your first card.",icon:"1",test:()=>Object.keys(save.discovered||{}).some(id=>save.discovered[id])},
+ {id:"collector-10",name:"Collector",description:"Discover 10 unique cards.",icon:"10",test:()=>Object.keys(save.discovered||{}).filter(id=>save.discovered[id]).length>=10},
+ {id:"cards-100",name:"Card Hoarder",description:"Own 100 total card copies.",icon:"100",test:()=>Object.values(save.owned||{}).reduce((total,copies)=>total+(copies||0),0)>=100},
+ {id:"all-cards",name:"Complete the Index",description:"Discover every card in the Ore Index.",icon:"ALL",test:()=>CARD_POOL.every(card=>save.discovered?.[card.id])},
+ {id:"coins-10k",name:"Ten Thousand Strong",description:"Have at least 10,000 coins at once.",icon:"10K",test:()=>save.coins>=10000},
+ {id:"packs-100",name:"Pack Ripper",description:"Rip 100 packs.",icon:"100x",test:()=>save.stats.packsOpened>=100},
+ {id:"secret-hunter",name:"Secret Hunter",description:"Discover a Secret rarity card.",icon:"S",test:()=>CARD_POOL.filter(card=>card.rarity==="Secret").some(card=>save.discovered?.[card.id])},
+ {id:"seller-100",name:"Master Seller",description:"Sell 100 card copies.",icon:"SELL",test:()=>save.stats.cardsSold>=100},
+ {id:"mini-game-master",name:"Coin Master",description:"Catch all 10 coins in the minigame.",icon:"COIN",test:()=>save.stats.miniGameWins>=1}
+];
+let save=loadSave(),lastPack=null,lastPulls=[],lastNewCardIds=new Set(),selectedCardId=null;
 let miniGameTimer=null,miniGameTime=15,miniGameScore=0;
 let revealTimer=null;
 let packOpenClicks=0;
-function loadSave(){try{const stored=JSON.parse(localStorage.getItem(SAVE_KEY));if(!stored)return {coins:1000,owned:{},discovered:{},completionRewards:{}};const owned=stored.owned||{};const discovered=stored.discovered||Object.fromEntries(Object.entries(owned).filter(([,copies])=>copies>0).map(([id])=>[id,true]));return {...stored,owned,discovered,completionRewards:stored.completionRewards||{}}}catch{return {coins:1000,owned:{},discovered:{},completionRewards:{}}}}
-function persist(){localStorage.setItem(SAVE_KEY,JSON.stringify(save));renderWallet();renderCollectionCount()}
+const blackjack={deck:[],player:[],dealer:[],bet:0,active:false};
+function loadSave(){try{const stored=JSON.parse(localStorage.getItem(SAVE_KEY));if(!stored)return {coins:1000,owned:{},discovered:{},completionRewards:{},achievements:{},stats:{packsOpened:0,cardsSold:0,miniGameWins:0}};const owned=stored.owned||{};const discovered=stored.discovered||Object.fromEntries(Object.entries(owned).filter(([,copies])=>copies>0).map(([id])=>[id,true]));return {...stored,owned,discovered,completionRewards:stored.completionRewards||{},achievements:stored.achievements||{},stats:{packsOpened:0,cardsSold:0,miniGameWins:0,...stored.stats}}}catch{return {coins:1000,owned:{},discovered:{},completionRewards:{},achievements:{},stats:{packsOpened:0,cardsSold:0,miniGameWins:0}}}}
+function evaluateAchievements(){
+ const newlyUnlocked=[];
+ for(const achievement of ACHIEVEMENTS){
+  if(!save.achievements[achievement.id]&&achievement.test()){
+   save.achievements[achievement.id]=Date.now();
+   newlyUnlocked.push(achievement);
+  }
+ }
+ return newlyUnlocked;
+}
+function persist(){const newlyUnlocked=evaluateAchievements();localStorage.setItem(SAVE_KEY,JSON.stringify(save));renderWallet();renderCollectionCount();renderAchievements();if(newlyUnlocked.length)toast(`Achievement unlocked: ${newlyUnlocked.map(achievement=>achievement.name).join(", ")}!`)}
 function renderWallet(){document.getElementById("coins").textContent=save.coins.toLocaleString()}
 function renderCollectionCount(){let n=Object.values(save.owned).reduce((a,b)=>a+b,0);document.getElementById("ownedCount").textContent=`(${n})`;document.getElementById("collectionStats").textContent=`${Object.keys(save.owned).length} unique cards • ${n} cards owned`}
 function renderPacks(){document.getElementById("packGrid").innerHTML=PACKS.map(p=>`<article class="pack" style="--glow:${p.glow}"><div class="pack-art"><img class="pack-icon" src="src/${encodeURIComponent(p.icon)}.png" alt="${escapeAttr(p.name)}"></div><h3>${p.name}</h3><p>${p.desc}</p><div class="price"><img class="coin-icon" src="src/Coin.png" alt=""> ${p.price} coins</div><button class="open-btn" data-pack="${p.id}" ${save.coins<p.price?"disabled":""}>Open pack</button></article>`).join("");document.querySelectorAll("[data-pack]").forEach(b=>b.addEventListener("click",()=>openPack(b.dataset.pack)))}
 function chooseWeighted(weights){let total=Object.values(weights).reduce((a,b)=>a+b,0),r=Math.random()*total;for(const [key,w] of Object.entries(weights)){r-=w;if(r<=0)return key}return Object.keys(weights)[0]}
 function pullCard(packId){let rarity=chooseWeighted(PACK_ODDS[packId]);let pool=CARD_POOL.filter(c=>c.rarity===rarity);if(!pool.length)pool=CARD_POOL;return {...pool[Math.floor(Math.random()*pool.length)]}}
 function applyCollectionRewards(pulls){let earned=0;for(const card of pulls){const copies=save.owned[card.id]||0;if(!save.discovered[card.id]&&card.rarity==="Secret")earned+=COLLECTION_REWARDS.Secret.discovery;save.discovered[card.id]=true;save.owned[card.id]=copies+1}for(const [rarity,reward] of Object.entries(COLLECTION_REWARDS)){const cards=CARD_POOL.filter(card=>card.rarity===rarity);if(cards.length&&!save.completionRewards[rarity]&&cards.every(card=>save.discovered[card.id])){earned+=reward.completion;save.completionRewards[rarity]=true}}save.coins+=earned;return earned}
-function openPack(packId){const pack=PACKS.find(p=>p.id===packId);if(!pack||save.coins<pack.price){toast("Not enough coins!");return}save.coins-=pack.price;lastPack=pack;lastPulls=Array.from({length:pack.cards},()=>pullCard(packId));const rewards=applyCollectionRewards(lastPulls);persist();renderPacks();showReveal();if(rewards)toast(`Collection rewards: +${rewards.toLocaleString()} coins!`)}
-function cardMarkup(c,qty=0,{locked=false,index=false,concealed=false,interactive=false}={}){const color=concealed?"#9aa8c2":RARITY[c.rarity]?.color||"#aab6c9",name=concealed?"Unknown Ore":c.name,image=concealed?"src/UnknownOre.png":c.image,rarity=concealed?"???":c.rarity.toUpperCase(),interactiveAttrs=interactive?`data-card-id="${escapeAttr(c.id)}" role="button" tabindex="0" aria-label="View ${escapeAttr(c.name)}"`:"";let art=image?`<img src="${escapeAttr(image)}" alt="${escapeAttr(name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="placeholder" style="display:none">${c.symbol||"✦"}</span>`:`<span class="placeholder">${c.symbol||"✦"}</span>`;return `<article class="card${locked?" index-card locked":""}${interactive?" collection-card":""}" ${interactiveAttrs} style="--rarity-color:${color}" title="${concealed?"Undiscovered secret card":escapeAttr(c.name)}"><div class="card-art">${art}</div><div class="card-name">${escapeHtml(name)}</div><div class="card-meta"><span class="rarity">${rarity}</span><span>${qty?`×${qty}`:index?(locked?"Not found":"Found"):c.series||""}</span></div></article>`}
+function openPack(packId){const pack=PACKS.find(p=>p.id===packId);if(!pack||save.coins<pack.price){toast("Not enough coins!");return}save.coins-=pack.price;save.stats.packsOpened=(save.stats.packsOpened||0)+1;lastPack=pack;lastPulls=Array.from({length:pack.cards},()=>pullCard(packId));lastNewCardIds=new Set(lastPulls.filter(card=>!save.discovered[card.id]).map(card=>card.id));const rewards=applyCollectionRewards(lastPulls);persist();renderPacks();showReveal();if(rewards)toast(`Collection rewards: +${rewards.toLocaleString()} coins!`)}
+function cardMarkup(c,qty=0,{locked=false,index=false,concealed=false,interactive=false,newCard=false}={}){const color=concealed?"#9aa8c2":RARITY[c.rarity]?.color||"#aab6c9",name=concealed?"Unknown Ore":c.name,image=concealed?"src/UnknownOre.png":c.image,rarity=concealed?"???":c.rarity.toUpperCase(),interactiveAttrs=interactive?`data-card-id="${escapeAttr(c.id)}" role="button" tabindex="0" aria-label="View ${escapeAttr(c.name)}"`:"";let art=image?`<img src="${escapeAttr(image)}" alt="${escapeAttr(name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="placeholder" style="display:none">${c.symbol||"✦"}</span>`:`<span class="placeholder">${c.symbol||"✦"}</span>`;return `<article class="card${locked?" index-card locked":""}${interactive?" collection-card":""}" ${interactiveAttrs} style="--rarity-color:${color}" title="${concealed?"Undiscovered secret card":escapeAttr(c.name)}">${newCard?'<span class="new-card-badge">NEW</span>':""}<div class="card-art">${art}</div><div class="card-name">${escapeHtml(name)}</div><div class="card-meta"><span class="rarity">${rarity}</span><span>${qty?`×${qty}`:index?(locked?"Not found":"Found"):c.series||""}</span></div></article>`}
 function showReveal(){
  clearTimeout(revealTimer);
  packOpenClicks=0;
@@ -179,9 +201,10 @@ function showPackCards(){
  const rarityOrder=Object.keys(RARITY);
  const orderedPulls=lastPulls.slice().sort((a,b)=>rarityOrder.indexOf(a.rarity)-rarityOrder.indexOf(b.rarity));
  const revealGrid=document.getElementById("revealGrid");
+ const shownNewCards=new Set();
  document.getElementById("revealTitle").textContent=`${lastPack.name} pulls`;
  document.getElementById("revealSubtitle").textContent="";
- revealGrid.innerHTML=orderedPulls.map(c=>cardMarkup(c)).join("");
+ revealGrid.innerHTML=orderedPulls.map(c=>{const newCard=lastNewCardIds.has(c.id)&&!shownNewCards.has(c.id);if(newCard)shownNewCards.add(c.id);return cardMarkup(c,0,{newCard})}).join("");
  const revealCards=revealGrid.querySelectorAll(".card");
  document.getElementById("openAnother").disabled=true;
  revealNextCard(orderedPulls,revealCards,0);
@@ -189,27 +212,109 @@ function showPackCards(){
 function revealNextCard(pulls,cards,index){
  const subtitle=document.getElementById("revealSubtitle");
  if(index>=cards.length){
-  subtitle.textContent=`${pulls.length} cards added to your collection • Best pull: ${pulls[pulls.length-1].rarity}!`;
+  const newCards=new Set(pulls.filter(card=>lastNewCardIds.has(card.id)).map(card=>card.id)).size;
+  subtitle.textContent=`${newCards?`${newCards} new! • `:""}${pulls.length} cards added to your collection • Best pull: ${pulls[pulls.length-1].rarity}!`;
   document.getElementById("openAnother").disabled=false;
   return;
  }
  subtitle.textContent=`Card ${index+1} of ${pulls.length} • ${pulls[index].rarity}`;
  cards[index].classList.add("revealed");
- revealTimer=setTimeout(()=>revealNextCard(pulls,cards,index+1),500);
+ revealTimer=setTimeout(()=>revealNextCard(pulls,cards,index+1),200);
 }
 function renderCollection(){let grid=document.getElementById("collectionGrid"),cards=CARD_POOL.filter(c=>save.owned[c.id]);grid.innerHTML=cards.length?cards.map(c=>cardMarkup(c,save.owned[c.id],{interactive:true})).join(""):`<div class="empty">Your collection is waiting to be discovered.<br>Open a pack to find your first card!</div>`}
 function renderCollectionRewards(){document.getElementById("collectionRewards").innerHTML=Object.entries(COLLECTION_REWARDS).filter(([rarity])=>rarity!=="Secret").map(([rarity,reward])=>{const cards=CARD_POOL.filter(card=>card.rarity===rarity),found=cards.filter(card=>save.discovered[card.id]).length,complete=save.completionRewards[rarity],status=complete?"Reward collected":found===cards.length?"Reward pending":"In progress";return `<article class="reward-tier${complete?" complete":""}"><div class="reward-heading" style="--rarity-color:${RARITY[rarity].color}"><h3>${rarity}</h3><span>${found} / ${cards.length}</span></div><p>Full set: <strong>+${reward.completion.toLocaleString()}</strong> coins</p><p>Sell value: <strong>+${reward.duplicate.toLocaleString()}</strong> coins</p><small>${status}</small></article>`}).join("")}
 function renderIndex(){const discovered=CARD_POOL.filter(c=>save.discovered[c.id]).length;document.getElementById("indexStats").textContent=`${discovered} / ${CARD_POOL.length} discovered`;renderCollectionRewards();document.getElementById("indexGrid").innerHTML=CARD_POOL.map(c=>{const qty=save.owned[c.id]||0,found=Boolean(save.discovered[c.id]),concealed=c.rarity==="Secret"&&!found;return cardMarkup(c,qty,{locked:!found,index:true,concealed})}).join("")}
+function renderAchievements(){
+ const unlocked=ACHIEVEMENTS.filter(achievement=>save.achievements[achievement.id]).length;
+ document.getElementById("achievementStats").textContent=`${unlocked} / ${ACHIEVEMENTS.length} unlocked`;
+ document.getElementById("achievementGrid").innerHTML=ACHIEVEMENTS.map(achievement=>{
+  const complete=Boolean(save.achievements[achievement.id]);
+  return `<article class="achievement${complete?" unlocked":""}"><div class="achievement-icon">${escapeHtml(achievement.icon)}</div><div class="achievement-info"><h3>${escapeHtml(achievement.name)}</h3><p>${escapeHtml(achievement.description)}</p><small>${complete?"Unlocked":"Locked"}</small></div></article>`;
+ }).join("");
+}
 function showCardDetails(cardId){const card=CARD_POOL.find(c=>c.id===cardId),quantity=save.owned[cardId]||0;if(!card||!quantity)return;selectedCardId=card.id;document.getElementById("cardDetailCard").innerHTML=cardMarkup(card,quantity);document.getElementById("cardDetailName").textContent=card.name;document.getElementById("cardDetailRarity").textContent=card.rarity;document.getElementById("cardDetailQuote").textContent=`“${CARD_QUOTES[card.name]}”`;document.getElementById("cardDetailQuantity").textContent=`Owned: ${quantity}`;document.getElementById("sellSelectedCard").textContent=`Sell one copy · ${COLLECTION_REWARDS[card.rarity].duplicate.toLocaleString()} coins`;document.getElementById("cardDetailOverlay").classList.add("show")}
 function closeCardDetails(){selectedCardId=null;document.getElementById("cardDetailOverlay").classList.remove("show")}
-function sellSelectedCard(){const card=CARD_POOL.find(c=>c.id===selectedCardId),quantity=save.owned[selectedCardId]||0;if(!card||!quantity){closeCardDetails();return}const price=COLLECTION_REWARDS[card.rarity].duplicate;save.coins+=price;if(quantity===1)delete save.owned[card.id];else save.owned[card.id]=quantity-1;persist();renderPacks();renderCollection();if(save.owned[card.id])showCardDetails(card.id);else closeCardDetails();toast(`Sold ${card.name} for ${price.toLocaleString()} coins.`)}
+function sellSelectedCard(){const card=CARD_POOL.find(c=>c.id===selectedCardId),quantity=save.owned[selectedCardId]||0;if(!card||!quantity){closeCardDetails();return}const price=COLLECTION_REWARDS[card.rarity].duplicate;save.coins+=price;save.stats.cardsSold=(save.stats.cardsSold||0)+1;if(quantity===1)delete save.owned[card.id];else save.owned[card.id]=quantity-1;persist();renderPacks();renderCollection();if(save.owned[card.id])showCardDetails(card.id);else closeCardDetails();toast(`Sold ${card.name} for ${price.toLocaleString()} coins.`)}
 function toast(msg){let el=document.getElementById("toast");el.textContent=msg;el.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display="none",2200)}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function escapeAttr(s){return escapeHtml(s)}
 function moveGameTarget(){const board=document.getElementById("gameBoard"),target=document.getElementById("crystalTarget");target.style.left=`${Math.random()*Math.max(0,board.clientWidth-target.offsetWidth)}px`;target.style.top=`${Math.random()*Math.max(0,board.clientHeight-target.offsetHeight)}px`}
-function finishMiniGame(){if(miniGameTimer===null)return;clearInterval(miniGameTimer);miniGameTimer=null;const reward=miniGameScore*1000000;save.coins+=reward;persist();renderPacks();document.getElementById("crystalTarget").disabled=true;document.getElementById("startMiniGame").disabled=false;document.getElementById("gameResult").textContent=`You earned ${reward} coins.`}
+function makeBlackjackDeck(){
+ const deck=[];
+ for(const suit of ["♠","♥","♦","♣"])for(const rank of ["A","2","3","4","5","6","7","8","9","10","J","Q","K"])deck.push({rank,suit});
+ for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ return deck;
+}
+function blackjackTotal(hand){
+ let total=0,aces=0;
+ for(const card of hand){if(card.rank==="A"){total+=11;aces++}else total+=["J","Q","K"].includes(card.rank)?10:Number(card.rank)}
+ while(total>21&&aces){total-=10;aces--}
+ return total;
+}
+function renderBlackjack(){
+ const hideHoleCard=blackjack.active;
+ const dealerTotal=document.getElementById("dealerTotal");
+ const playerTotal=document.getElementById("playerTotal");
+ document.getElementById("blackjackBet").max=String(save.coins);
+ document.getElementById("dealerHand").innerHTML=blackjack.dealer.map((card,index)=>hideHoleCard&&index===1?'<span class="playing-card card-back" aria-label="Face-down card">?</span>':`<span class="playing-card${card.suit==="♥"||card.suit==="♦"?" red-suit":""}"><span>${card.rank}</span><span>${card.suit}</span></span>`).join("");
+ document.getElementById("playerHand").innerHTML=blackjack.player.map(card=>`<span class="playing-card${card.suit==="♥"||card.suit==="♦"?" red-suit":""}"><span>${card.rank}</span><span>${card.suit}</span></span>`).join("");
+ dealerTotal.textContent=blackjack.dealer.length?`(${hideHoleCard?"?":blackjackTotal(blackjack.dealer)})`:"";
+ playerTotal.textContent=blackjack.player.length?`(${blackjackTotal(blackjack.player)})`:"";
+ document.getElementById("startBlackjack").disabled=blackjack.active||save.coins<1;
+ document.getElementById("blackjackBet").disabled=blackjack.active;
+ document.getElementById("hitBlackjack").disabled=!blackjack.active;
+ document.getElementById("standBlackjack").disabled=!blackjack.active;
+}
+function finishBlackjack(outcome,message){
+ if(!blackjack.active)return;
+ blackjack.active=false;
+ const payout=outcome==="blackjack"?blackjack.bet+Math.floor(blackjack.bet*1.5):outcome==="win"?blackjack.bet*2:outcome==="push"?blackjack.bet:0;
+ save.coins+=payout;
+ persist();
+ renderPacks();
+ renderBlackjack();
+ document.getElementById("blackjackResult").textContent=`${message}${payout?` You received ${payout.toLocaleString()} coins.`:""}`;
+}
+function startBlackjack(){
+ if(blackjack.active)return;
+ const bet=Number(document.getElementById("blackjackBet").value);
+ if(!Number.isSafeInteger(bet)||bet<1){toast("Enter a whole-number bet of at least 1 coin.");return}
+ if(bet>save.coins){toast("You don't have enough coins for that bet.");return}
+ blackjack.bet=bet;
+ blackjack.deck=makeBlackjackDeck();
+ blackjack.player=[blackjack.deck.pop(),blackjack.deck.pop()];
+ blackjack.dealer=[blackjack.deck.pop(),blackjack.deck.pop()];
+ blackjack.active=true;
+ save.coins-=bet;
+ persist();
+ renderPacks();
+ document.getElementById("blackjackResult").textContent=`Bet: ${bet.toLocaleString()} coins.`;
+ const playerNatural=blackjackTotal(blackjack.player)===21;
+ const dealerNatural=blackjackTotal(blackjack.dealer)===21;
+ if(playerNatural&&dealerNatural)finishBlackjack("push","Both have blackjack. Push.");
+ else if(playerNatural)finishBlackjack("blackjack","Blackjack! You win.");
+ else if(dealerNatural)finishBlackjack("lose","Dealer has blackjack. You lose.");
+ else renderBlackjack();
+}
+function hitBlackjack(){
+ if(!blackjack.active)return;
+ blackjack.player.push(blackjack.deck.pop());
+ const total=blackjackTotal(blackjack.player);
+ if(total>21)finishBlackjack("lose",`You busted with ${total}.`);
+ else renderBlackjack();
+}
+function standBlackjack(){
+ if(!blackjack.active)return;
+ while(blackjackTotal(blackjack.dealer)<17)blackjack.dealer.push(blackjack.deck.pop());
+ const playerTotal=blackjackTotal(blackjack.player),dealerTotal=blackjackTotal(blackjack.dealer);
+ if(dealerTotal>21)finishBlackjack("win",`Dealer busted with ${dealerTotal}. You win.`);
+ else if(playerTotal>dealerTotal)finishBlackjack("win",`You win ${playerTotal} to ${dealerTotal}.`);
+ else if(playerTotal===dealerTotal)finishBlackjack("push",`Push at ${playerTotal}.`);
+ else finishBlackjack("lose",`Dealer wins ${dealerTotal} to ${playerTotal}.`);
+}
+function finishMiniGame(){if(miniGameTimer===null)return;clearInterval(miniGameTimer);miniGameTimer=null;if(miniGameScore===10)save.stats.miniGameWins=(save.stats.miniGameWins||0)+1;const reward=miniGameScore*1000000;save.coins+=reward;persist();renderPacks();document.getElementById("crystalTarget").disabled=true;document.getElementById("startMiniGame").disabled=false;document.getElementById("gameResult").textContent=`You earned ${reward} coins.`}
 function startMiniGame(){if(miniGameTimer!==null)return;miniGameTime=5;miniGameScore=0;document.getElementById("gameTime").textContent=miniGameTime;document.getElementById("gameScore").textContent=miniGameScore;document.getElementById("gameReward").textContent=0;document.getElementById("gameResult").textContent="";const target=document.getElementById("crystalTarget");target.hidden=false;target.disabled=false;document.getElementById("startMiniGame").disabled=true;moveGameTarget();miniGameTimer=setInterval(()=>{miniGameTime--;document.getElementById("gameTime").textContent=miniGameTime;if(miniGameTime<=0)finishMiniGame()},1000)}
-document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));["shop","collection","index","minigame","welcome"].forEach(tab=>document.getElementById(`${tab}View`).style.display=tab===t.dataset.tab?"block":"none");if(t.dataset.tab==="collection")renderCollection();if(t.dataset.tab==="index")renderIndex()}));
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));["shop","collection","index","achievements","minigame","welcome"].forEach(tab=>document.getElementById(`${tab}View`).style.display=tab===t.dataset.tab?"block":"none");if(t.dataset.tab==="collection")renderCollection();if(t.dataset.tab==="index")renderIndex();if(t.dataset.tab==="achievements")renderAchievements()}));
 const collectionGrid=document.getElementById("collectionGrid");
 collectionGrid.addEventListener("click",event=>{const card=event.target.closest("[data-card-id]");if(card)showCardDetails(card.dataset.cardId)});
 collectionGrid.addEventListener("keydown",event=>{if(event.key!=="Enter"&&event.key!==" ")return;const card=event.target.closest("[data-card-id]");if(card){event.preventDefault();showCardDetails(card.dataset.cardId)}});
@@ -217,7 +322,10 @@ document.getElementById("sellSelectedCard").addEventListener("click",sellSelecte
 document.getElementById("closeCardDetail").addEventListener("click",closeCardDetails);
 document.getElementById("startMiniGame").addEventListener("click",startMiniGame);
 document.getElementById("crystalTarget").addEventListener("click",()=>{if(miniGameTimer===null)return;miniGameScore=Math.min(miniGameScore+1,10);document.getElementById("gameScore").textContent=miniGameScore;document.getElementById("gameReward").textContent=miniGameScore*10;if(miniGameScore===10)finishMiniGame();else moveGameTarget()});
+document.getElementById("startBlackjack").addEventListener("click",startBlackjack);
+document.getElementById("hitBlackjack").addEventListener("click",hitBlackjack);
+document.getElementById("standBlackjack").addEventListener("click",standBlackjack);
 document.getElementById("clickToOpenPack").addEventListener("click",clickPackToOpen);
 document.getElementById("closeReveal").onclick=()=>document.getElementById("revealOverlay").classList.remove("show");
 document.getElementById("openAnother").onclick=()=>{document.getElementById("revealOverlay").classList.remove("show");openPack(lastPack.id)};
-renderWallet();renderPacks();renderCollectionCount();
+persist();renderPacks();renderBlackjack();

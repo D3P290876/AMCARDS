@@ -11,7 +11,7 @@
 <body>
 <header class="topbar"><div class="brand"><img class="brand-mark" src="src/Solarium.png" alt="" aria-hidden="true">Azure Mines Packs<span></span></div><div class="wallet"><img class="coin-icon" src="src/Coin.png" alt=""><span id="coins">1,000</span> coins</div></header>
 <main class="shell">
- <nav class="tabs"><button class="tab active" data-tab="shop">Packs</button><button class="tab" data-tab="collection">Your Collection <span id="ownedCount">(0)</span></button><button class="tab" data-tab="index">Ore Index</button><button class="tab" data-tab="minigame">Minigames</button><button class="tab" data-tab="welcome">Welcome</button></nav>
+ <nav class="tabs"><button class="tab active" data-tab="shop">Packs</button><button class="tab" data-tab="collection">Your Collection <span id="ownedCount">(0)</span></button><button class="tab" data-tab="index">Ore Index</button><button class="tab" data-tab="achievements">Achievements</button><button class="tab" data-tab="minigame">Minigames</button><button class="tab" data-tab="welcome">Welcome</button></nav>
  <section id="shopView">
   <div class="section-title"><h2>All packs</h2><small>t?</small></div>
   <div class="pack-grid" id="packGrid"></div>
@@ -25,6 +25,10 @@
   <div class="reward-grid" id="collectionRewards" aria-live="polite"></div>
   <div class="collection-grid" id="indexGrid"></div>
  </section>
+ <section id="achievementsView">
+  <div class="section-title"><h2>Achievements</h2><small id="achievementStats">0 / 0 unlocked</small></div>
+  <div class="achievement-grid" id="achievementGrid"></div>
+ </section>
  <section id="minigameView">
   <div class="section-title"><h2></h2><small></small></div>
   <div class="game-panel">
@@ -33,6 +37,28 @@
    <div class="game-stats"><span>Time <strong><span id="gameTime">5</span>s</strong></span><span>Catches <strong id="gameScore">0</strong>/10</span><span>Reward <strong><span id="gameReward">0</span> coins</strong></span></div>
    <div class="game-board" id="gameBoard"><button class="game-target" id="crystalTarget" type="button" aria-label="" hidden><img src="src/Coin.png" alt=""></button></div>
    <div class="game-controls"><button class="primary" id="startMiniGame" type="button">Start game</button><span id="gameResult" role="status" aria-live="polite"></span></div>
+  </div>
+  <div class="game-panel blackjack-panel">
+   <h2>Blackjack</h2>
+   <p>Get closer to 21 than the dealer without going over. A win returns 2× your bet; blackjack returns your bet plus a 3:2 bonus, rounded down to whole coins. A tie returns your bet.</p>
+   <div class="blackjack-table">
+    <section class="blackjack-hand" aria-labelledby="dealerHandTitle">
+     <h3 id="dealerHandTitle">Dealer <span id="dealerTotal"></span></h3>
+     <div class="playing-cards" id="dealerHand" aria-live="polite"></div>
+    </section>
+    <section class="blackjack-hand" aria-labelledby="playerHandTitle">
+     <h3 id="playerHandTitle">You <span id="playerTotal"></span></h3>
+     <div class="playing-cards" id="playerHand" aria-live="polite"></div>
+    </section>
+   </div>
+   <div class="blackjack-controls">
+    <label for="blackjackBet">Bet</label>
+    <input id="blackjackBet" type="number" min="1" step="1" value="100" inputmode="numeric">
+    <button class="primary" id="startBlackjack" type="button">Deal</button>
+    <button class="primary" id="hitBlackjack" type="button" disabled>Hit</button>
+    <button class="secondary" id="standBlackjack" type="button" disabled>Stand</button>
+   </div>
+   <p class="blackjack-result" id="blackjackResult" role="status" aria-live="polite">Place a bet to start.</p>
   </div>
  </section>
  <section id="welcomeView">
