@@ -11,7 +11,11 @@
 <body>
 <header class="topbar"><div class="brand"><img class="brand-mark" src="src/Solarium.png" alt="" aria-hidden="true">Azure Mines Packs<span></span></div><div class="wallet"><img class="coin-icon" src="src/Coin.png" alt=""><span id="coins">1,000</span> coins</div></header>
 <main class="shell">
- <nav class="tabs"><button class="tab active" data-tab="shop">Packs</button><button class="tab" data-tab="collection">Your Collection <span id="ownedCount">(0)</span></button><button class="tab" data-tab="index">Ore Index</button><button class="tab" data-tab="achievements">Achievements</button><button class="tab" data-tab="minigame">Minigames</button><button class="tab" data-tab="welcome">Welcome</button></nav>
+ <aside class="welcome-notice" id="welcomeNotice" aria-label="Welcome">
+  <p>Welcome to AM Packs! This is a card-opening game where every ore in the game is a card. Collect ore cards for fun, and visit the Minigames tab to earn more coins. Have fun and enjoy this project created by Kings and D3!</p>
+  <button class="welcome-close" id="closeWelcome" type="button" aria-label="Dismiss welcome message">&times;</button>
+ </aside>
+ <nav class="tabs"><button class="tab active" data-tab="shop">Packs</button><button class="tab" data-tab="collection">Your Collection <span id="ownedCount">(0)</span></button><button class="tab" data-tab="index">Ore Index</button><button class="tab" data-tab="achievements">Achievements</button><button class="tab" data-tab="minigame">Minigames</button></nav>
  <section id="shopView">
   <div class="section-title"><h2>All packs</h2><small>t?</small></div>
   <div class="pack-grid" id="packGrid"></div>
@@ -61,9 +65,6 @@
    <p class="blackjack-result" id="blackjackResult" role="status" aria-live="polite">Place a bet to start.</p>
   </div>
  </section>
- <section id="welcomeView">
-  <div class="hero"><div class="eyebrow"></div><h2>Welcome to AM Packs!</h2><p>AM Packs is a card opening game with every ore in the game being a card! There are some exceptions to that, but you just collect ore cards for fun! You start off with some coins already, but to gain more you must go to the games section. Have fun and enjoy this project created by Kings and D3!</p></div>
- </section>
  <footer>Made by Kings - With help from D3P</footer>
 </main>
 <div class="overlay" id="cardDetailOverlay" role="dialog" aria-modal="true" aria-labelledby="cardDetailName">
@@ -105,6 +106,6 @@
   </section>
  </div>
 </div>
-<div id="toast"></div>
+<div id="toast" aria-live="polite" aria-atomic="false"></div>
 </body>
 </html>

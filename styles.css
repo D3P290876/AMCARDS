@@ -153,10 +153,50 @@ button {
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   margin-bottom: 26px;
   border: 1px solid var(--line);
   background: rgba(7, 14, 27, 0.92);
+}
+
+.welcome-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  background: rgba(7, 14, 27, 0.92);
+}
+
+.welcome-notice[hidden] {
+  display: none;
+}
+
+.welcome-notice p {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.welcome-close {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--paper);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.welcome-close:hover,
+.welcome-close:focus-visible {
+  border-color: var(--lime);
+  color: var(--lime);
 }
 
 .tab {
@@ -399,8 +439,7 @@ button {
 #collectionView,
 #indexView,
 #achievementsView,
-#minigameView,
-#welcomeView {
+#minigameView {
   display: none;
 }
 
@@ -444,6 +483,14 @@ button {
   font-weight: 950;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+  overflow: hidden;
+}
+
+.achievement-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .achievement.unlocked .achievement-icon {
@@ -1082,20 +1129,53 @@ button {
 }
 
 #toast {
-  display: none;
   position: fixed;
   z-index: 120;
-  bottom: 24px;
+  top: 24px;
   left: 50%;
+  display: flex;
+  width: max-content;
   max-width: calc(100% - 40px);
-  padding: 12px 18px;
+  flex-direction: column;
+  gap: 10px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 32px 12px 18px;
   border: 1px solid #fff;
   background: var(--paper);
   color: var(--ink);
   box-shadow: 7px 7px 0 rgba(0, 0, 0, 0.45);
   font-weight: 900;
   text-align: center;
-  transform: translateX(-50%);
+}
+
+.toast-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.toast-close:hover,
+.toast-close:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 footer {

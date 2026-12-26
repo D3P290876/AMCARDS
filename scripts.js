@@ -15,23 +15,23 @@ const CARD_POOL = [
  ...["Sinistyte E","Sinistyte S","Noobite","Redmatter","Orichalcum","Moonstone","Garnet","Soulstone","Yunium","Mithril","Titanium","Shadow Metal","Tungsten",].map(name=>({name,rarity:"Epic"})),
  ...["Nightmarium","Solarium","Illuminunium","Symmetrium","Pumpkinite","Kappa","Nihilium","Valhalum","Element V","Havium","Twitchite","Ambrosia","Coin","Unobtainium",].map(name=>({name,rarity:"Legendary"})),
  ...["Sinistyte K","Samburned","ÆIUM","danfanPFP","AntiKappa","Bluetonium",].map(name=>({name,rarity:"Secret"})),
- ...["carchamp","boopsboops","deadium","moon fries","outoforderfoxium","sloarium","waltuhbottle","hunchbackgamer","Shrek Harvey"].map(name=>({name,rarity:"Meme"})),
+ ...["carchamp","boopsboops","deadium","moon fries","outoforderfoxium","sloarium","waltuhbottle","hunchbackgamer","Shrek Harvey","poopite"].map(name=>({name,rarity:"Meme"})),
 ].map(({name,rarity})=>({
  id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),
  name,rarity,image:`src/${encodeURIComponent(name)}.png`,series:"ore (duh)"
 }));
 const PACKS = [
- {id:"starter",name:"Miner Pack",price:100,desc:"Mainly commons/uncommons, small chance for Epic cards.",icon:"Ambrosia",glow:"#a9a9a9",cards:5},
- {id:"premium",name:"Overlord Pack",price:200,desc:"Better odds for Rare, Epics, and small chance for legendaries",icon:"Ambrosia",glow:"#ff0000",cards:5},
- {id:"legend",name:"Deity Pack",price:500,desc:"Much better odds for Epic/Legendaary cards",icon:"Ambrosia",glow:"#a705ff",cards:5},
+ {id:"miner-pack",name:"Miner Pack",price:100,desc:"Mainly commons/uncommons, small chance for Epic cards.",icon:"Ambrosia",glow:"#a9a9a9",cards:5},
+ {id:"overlord-pack",name:"Overlord Pack",price:200,desc:"Better odds for Rare, Epics, and small chance for legendaries",icon:"Ambrosia",glow:"#ff0000",cards:5},
+ {id:"deity-pack",name:"Deity Pack",price:500,desc:"Much better odds for Epic/Legendaary cards",icon:"Ambrosia",glow:"#a705ff",cards:5},
  {id:"Meme",name:"Meme Pack",price:500,desc:"Like the Deity Pack, but Meme cards replace Legendaries.",icon:"Ambrosia",glow:"#eee53e", cards:5},
  {id: "Soupdiet", name: "Soup Diet Pack", price:1000, desc:"The best odds for the most rare cards!", icon:"Ambrosia",glow:"#d650ff", cards:5},
  {id: "Superpack", name: "Souper Soup Diet Pack", price:5000, desc:"Open 5 Soup Diet Packs at once.", icon:"Ambrosia",glow:"#d650ff", cards:25},
 ];
 const PACK_ODDS = {
- starter:{Common:80,Uncommon:10,Rare:8,Epic:2,},
- premium:{Common:50,Uncommon:30,Rare:14,Epic:5,Legendary:0.8,Secret:0.05},
- legend:{Common:1,Uncommon:25,Rare:57.4,Epic:12,Legendary:4.5,Secret:0.1},
+ "miner-pack":{Common:80,Uncommon:10,Rare:8,Epic:2,},
+ "overlord-pack":{Common:50,Uncommon:30,Rare:14,Epic:5,Legendary:0.8,Secret:0.05},
+ "deity-pack":{Common:1,Uncommon:25,Rare:57.4,Epic:12,Legendary:4.5,Secret:0.1},
  Meme:{Common:1,Uncommon:25, Rare:57.4, Epic:12, Meme:4.5, Secret:0.1},
  Soupdiet:{Uncommon:15, Rare:56.8, Epic:22, Legendary:6, Secret:0.2},
  Superpack:{Uncommon:15, Rare:56.8, Epic:22, Legendary:6, Secret:0.2},
@@ -131,20 +131,27 @@ const CARD_QUOTES = {
  sloarium:"Can you spot all the Solarium?",
  waltuhbottle:"waltuhhhhhhhhhh",
  hunchbackgamer:" 'truegamer mining the 6th secret underwater ore' - Supermanomanman (4/14/25)",
- "Shrek Harvey":"The goat"
+ "Shrek Harvey":"The goat",
+ poopite:"Made by Tazo_gam"
 };
 const SAVE_KEY="cardVaultSave_v1";
+const WELCOME_DISMISSED_KEY="am-packs-welcome-dismissed";
 const PACK_OPEN_CLICKS=5;
 const ACHIEVEMENTS=[
- {id:"first-card",name:"First Find",description:"Discover your first card.",icon:"1",test:()=>Object.keys(save.discovered||{}).some(id=>save.discovered[id])},
- {id:"collector-10",name:"Collector",description:"Discover 10 unique cards.",icon:"10",test:()=>Object.keys(save.discovered||{}).filter(id=>save.discovered[id]).length>=10},
- {id:"cards-100",name:"Card Hoarder",description:"Own 100 total card copies.",icon:"100",test:()=>Object.values(save.owned||{}).reduce((total,copies)=>total+(copies||0),0)>=100},
- {id:"all-cards",name:"Complete the Index",description:"Discover every card in the Ore Index.",icon:"ALL",test:()=>CARD_POOL.every(card=>save.discovered?.[card.id])},
- {id:"coins-10k",name:"Ten Thousand Strong",description:"Have at least 10,000 coins at once.",icon:"10K",test:()=>save.coins>=10000},
- {id:"packs-100",name:"Pack Ripper",description:"Rip 100 packs.",icon:"100x",test:()=>save.stats.packsOpened>=100},
- {id:"secret-hunter",name:"Secret Hunter",description:"Discover a Secret rarity card.",icon:"S",test:()=>CARD_POOL.filter(card=>card.rarity==="Secret").some(card=>save.discovered?.[card.id])},
- {id:"seller-100",name:"Master Seller",description:"Sell 100 card copies.",icon:"SELL",test:()=>save.stats.cardsSold>=100},
- {id:"mini-game-master",name:"Coin Master",description:"Catch all 10 coins in the minigame.",icon:"COIN",test:()=>save.stats.miniGameWins>=1}
+ {id:"first-pack",name:"First Pack",description:"Buy your first pack.",icon:"Stone",test:()=>save.stats.packsOpened>=1},
+ {id:"professional-chud",name:"Professional Chud",description:"Buy 50 packs.",icon:"Mightstone",test:()=>save.stats.packsOpened>=50},
+ {id:"deity-chud",name:"Deity Chud",description:"Buy 200 packs.",icon:"Sinistyte E",test:()=>save.stats.packsOpened>=200},
+ {id:"super-chud",name:"Super Chud",description:"Buy 1,000 packs.",icon:"Kappa",test:()=>save.stats.packsOpened>=1000},
+ {id:"collector",name:"Collector",description:"Get 25 ores in the Ore Index unlocked.",icon:"Frostarium",test:()=>CARD_POOL.filter(card=>save.discovered?.[card.id]).length>=25},
+ {id:"hoarder",name:"Hoarder",description:"Get 50 ores in the Ore Index unlocked.",icon:"Moonstone",test:()=>CARD_POOL.filter(card=>save.discovered?.[card.id]).length>=50},
+ {id:"g",name:"G",description:"Unlock every card in the Ore Index.",icon:"Nihilium",test:()=>CARD_POOL.every(card=>save.discovered?.[card.id])},
+ {id:"high-tier-collector",name:"High Tier Collector",description:"Obtain 5 of every card in the game.",icon:"Element V",test:()=>CARD_POOL.every(card=>(save.owned?.[card.id]||0)>=5)},
+ {id:"millionarie",name:"ProAtAzureMines",description:"Obtain 10 of every card in the game.",icon:"Valhalum",test:()=>CARD_POOL.every(card=>(save.owned?.[card.id]||0)>=10)},
+ {id:"top-g",name:"Top G",description:"Obtain 100 of every card in the game.",icon:"Unobtainium",test:()=>CARD_POOL.every(card=>(save.owned?.[card.id]||0)>=100)},
+ {id:"rich",name:"RICH",description:"Have 10,000 coins in your pocket at once.",icon:"Coin",test:()=>save.coins>=10000},
+ {id:"super-rich",name:"Super Rich",description:"Have 100,000 coins in your pocket at once.",icon:"Coin",test:()=>save.coins>=100000},
+ {id:"stacked",name:"Stacked",description:"Have 1M+ coins in your pocket at once.",icon:"Coin",test:()=>save.coins>=1000000},
+ {id:"chosen-one",name:"The Chosen One",description:"Discover a ? card.",icon:"UnknownOre",test:()=>CARD_POOL.filter(card=>card.rarity==="Secret").some(card=>save.discovered?.[card.id])}
 ];
 let save=loadSave(),lastPack=null,lastPulls=[],lastNewCardIds=new Set(),selectedCardId=null;
 let miniGameTimer=null,miniGameTime=15,miniGameScore=0;
@@ -162,7 +169,7 @@ function evaluateAchievements(){
  }
  return newlyUnlocked;
 }
-function persist(){const newlyUnlocked=evaluateAchievements();localStorage.setItem(SAVE_KEY,JSON.stringify(save));renderWallet();renderCollectionCount();renderAchievements();if(newlyUnlocked.length)toast(`Achievement unlocked: ${newlyUnlocked.map(achievement=>achievement.name).join(", ")}!`)}
+function persist(){const newlyUnlocked=evaluateAchievements();localStorage.setItem(SAVE_KEY,JSON.stringify(save));renderWallet();renderCollectionCount();renderAchievements();newlyUnlocked.forEach(achievement=>toast(`Achievement unlocked: ${achievement.name}!`))}
 function renderWallet(){document.getElementById("coins").textContent=save.coins.toLocaleString()}
 function renderCollectionCount(){let n=Object.values(save.owned).reduce((a,b)=>a+b,0);document.getElementById("ownedCount").textContent=`(${n})`;document.getElementById("collectionStats").textContent=`${Object.keys(save.owned).length} unique cards • ${n} cards owned`}
 function renderPacks(){document.getElementById("packGrid").innerHTML=PACKS.map(p=>`<article class="pack" style="--glow:${p.glow}"><div class="pack-art"><img class="pack-icon" src="src/${encodeURIComponent(p.icon)}.png" alt="${escapeAttr(p.name)}"></div><h3>${p.name}</h3><p>${p.desc}</p><div class="price"><img class="coin-icon" src="src/Coin.png" alt=""> ${p.price} coins</div><button class="open-btn" data-pack="${p.id}" ${save.coins<p.price?"disabled":""}>Open pack</button></article>`).join("");document.querySelectorAll("[data-pack]").forEach(b=>b.addEventListener("click",()=>openPack(b.dataset.pack)))}
@@ -229,13 +236,13 @@ function renderAchievements(){
  document.getElementById("achievementStats").textContent=`${unlocked} / ${ACHIEVEMENTS.length} unlocked`;
  document.getElementById("achievementGrid").innerHTML=ACHIEVEMENTS.map(achievement=>{
   const complete=Boolean(save.achievements[achievement.id]);
-  return `<article class="achievement${complete?" unlocked":""}"><div class="achievement-icon">${escapeHtml(achievement.icon)}</div><div class="achievement-info"><h3>${escapeHtml(achievement.name)}</h3><p>${escapeHtml(achievement.description)}</p><small>${complete?"Unlocked":"Locked"}</small></div></article>`;
+  return `<article class="achievement${complete?" unlocked":""}"><div class="achievement-icon"><img src="src/${encodeURIComponent(achievement.icon)}.png" alt="${escapeAttr(achievement.name)} ore"></div><div class="achievement-info"><h3>${escapeHtml(achievement.name)}</h3><p>${escapeHtml(achievement.description)}</p><small>${complete?"Unlocked":"Locked"}</small></div></article>`;
  }).join("");
 }
 function showCardDetails(cardId){const card=CARD_POOL.find(c=>c.id===cardId),quantity=save.owned[cardId]||0;if(!card||!quantity)return;selectedCardId=card.id;document.getElementById("cardDetailCard").innerHTML=cardMarkup(card,quantity);document.getElementById("cardDetailName").textContent=card.name;document.getElementById("cardDetailRarity").textContent=card.rarity;document.getElementById("cardDetailQuote").textContent=`“${CARD_QUOTES[card.name]}”`;document.getElementById("cardDetailQuantity").textContent=`Owned: ${quantity}`;document.getElementById("sellSelectedCard").textContent=`Sell one copy · ${COLLECTION_REWARDS[card.rarity].duplicate.toLocaleString()} coins`;document.getElementById("cardDetailOverlay").classList.add("show")}
 function closeCardDetails(){selectedCardId=null;document.getElementById("cardDetailOverlay").classList.remove("show")}
 function sellSelectedCard(){const card=CARD_POOL.find(c=>c.id===selectedCardId),quantity=save.owned[selectedCardId]||0;if(!card||!quantity){closeCardDetails();return}const price=COLLECTION_REWARDS[card.rarity].duplicate;save.coins+=price;save.stats.cardsSold=(save.stats.cardsSold||0)+1;if(quantity===1)delete save.owned[card.id];else save.owned[card.id]=quantity-1;persist();renderPacks();renderCollection();if(save.owned[card.id])showCardDetails(card.id);else closeCardDetails();toast(`Sold ${card.name} for ${price.toLocaleString()} coins.`)}
-function toast(msg){let el=document.getElementById("toast");el.textContent=msg;el.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display="none",2200)}
+function toast(msg){const container=document.getElementById("toast"),el=document.createElement("div"),close=document.createElement("button");el.className="toast";el.textContent=msg;close.className="toast-close";close.type="button";close.setAttribute("aria-label","Dismiss notification");close.textContent="×";close.addEventListener("click",()=>el.remove());el.appendChild(close);container.appendChild(el);setTimeout(()=>el.remove(),30000)}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function escapeAttr(s){return escapeHtml(s)}
 function moveGameTarget(){const board=document.getElementById("gameBoard"),target=document.getElementById("crystalTarget");target.style.left=`${Math.random()*Math.max(0,board.clientWidth-target.offsetWidth)}px`;target.style.top=`${Math.random()*Math.max(0,board.clientHeight-target.offsetHeight)}px`}
@@ -314,7 +321,7 @@ function standBlackjack(){
 }
 function finishMiniGame(){if(miniGameTimer===null)return;clearInterval(miniGameTimer);miniGameTimer=null;if(miniGameScore===10)save.stats.miniGameWins=(save.stats.miniGameWins||0)+1;const reward=miniGameScore*1000000;save.coins+=reward;persist();renderPacks();document.getElementById("crystalTarget").disabled=true;document.getElementById("startMiniGame").disabled=false;document.getElementById("gameResult").textContent=`You earned ${reward} coins.`}
 function startMiniGame(){if(miniGameTimer!==null)return;miniGameTime=5;miniGameScore=0;document.getElementById("gameTime").textContent=miniGameTime;document.getElementById("gameScore").textContent=miniGameScore;document.getElementById("gameReward").textContent=0;document.getElementById("gameResult").textContent="";const target=document.getElementById("crystalTarget");target.hidden=false;target.disabled=false;document.getElementById("startMiniGame").disabled=true;moveGameTarget();miniGameTimer=setInterval(()=>{miniGameTime--;document.getElementById("gameTime").textContent=miniGameTime;if(miniGameTime<=0)finishMiniGame()},1000)}
-document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));["shop","collection","index","achievements","minigame","welcome"].forEach(tab=>document.getElementById(`${tab}View`).style.display=tab===t.dataset.tab?"block":"none");if(t.dataset.tab==="collection")renderCollection();if(t.dataset.tab==="index")renderIndex();if(t.dataset.tab==="achievements")renderAchievements()}));
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));["shop","collection","index","achievements","minigame"].forEach(tab=>document.getElementById(`${tab}View`).style.display=tab===t.dataset.tab?"block":"none");if(t.dataset.tab==="collection")renderCollection();if(t.dataset.tab==="index")renderIndex();if(t.dataset.tab==="achievements")renderAchievements()}));
 const collectionGrid=document.getElementById("collectionGrid");
 collectionGrid.addEventListener("click",event=>{const card=event.target.closest("[data-card-id]");if(card)showCardDetails(card.dataset.cardId)});
 collectionGrid.addEventListener("keydown",event=>{if(event.key!=="Enter"&&event.key!==" ")return;const card=event.target.closest("[data-card-id]");if(card){event.preventDefault();showCardDetails(card.dataset.cardId)}});
@@ -326,6 +333,9 @@ document.getElementById("startBlackjack").addEventListener("click",startBlackjac
 document.getElementById("hitBlackjack").addEventListener("click",hitBlackjack);
 document.getElementById("standBlackjack").addEventListener("click",standBlackjack);
 document.getElementById("clickToOpenPack").addEventListener("click",clickPackToOpen);
+const welcomeNotice=document.getElementById("welcomeNotice");
+if(sessionStorage.getItem(WELCOME_DISMISSED_KEY)==="true")welcomeNotice.hidden=true;
+document.getElementById("closeWelcome").addEventListener("click",()=>{sessionStorage.setItem(WELCOME_DISMISSED_KEY,"true");welcomeNotice.hidden=true});
 document.getElementById("closeReveal").onclick=()=>document.getElementById("revealOverlay").classList.remove("show");
 document.getElementById("openAnother").onclick=()=>{document.getElementById("revealOverlay").classList.remove("show");openPack(lastPack.id)};
 persist();renderPacks();renderBlackjack();
