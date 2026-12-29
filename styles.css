@@ -3,7 +3,7 @@
   --ink-2: #111b31;
   --ink-3: #1a2947;
   --paper: #eef3ff;
-  --lime: #c8ff00;
+  --lime: #aa00ffc4;
   --gold: #ffe36a;
   --gold-hot: #ffc72c;
   --line: rgba(238, 243, 255, 0.16);
@@ -142,6 +142,10 @@ button {
   text-transform: uppercase;
 }
 
+.card-detail-info .eyebrow {
+  color: var(--rarity-color, var(--lime));
+}
+
 .hero h1 {
   max-width: 760px;
   margin: 0;
@@ -223,7 +227,7 @@ button {
 .tab.active {
   background: var(--lime);
   color: var(--ink);
-  box-shadow: inset 0 -4px 0 #87a500;
+  box-shadow: inset 0 -4px 0 #c23fff69;
 }
 
 .section-title {
@@ -244,7 +248,7 @@ button {
 }
 
 .section-title small {
-  color: var(--lime);
+  color: #fff;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -263,7 +267,7 @@ button {
 }
 
 .reward-tier.complete {
-  border-color: rgba(200, 255, 0, 0.55);
+  border-color: rgb(253, 255, 123);
 }
 
 .reward-heading {
@@ -301,7 +305,7 @@ button {
 .reward-tier > small {
   display: block;
   margin-top: 10px;
-  color: var(--lime);
+  color: var(--rarity-color, var(--lime));
   font-size: 9px;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -463,8 +467,8 @@ button {
 }
 
 .achievement.unlocked {
-  border-color: rgba(200, 255, 0, 0.58);
-  background: linear-gradient(145deg, rgba(200, 255, 0, 0.09), rgba(8, 15, 29, 0.96));
+  border-color: rgb(255, 251, 41);
+  background: linear-gradient(145deg, rgba(81, 81, 81, 0.107), rgba(8, 15, 29, 0.96));
   filter: none;
   opacity: 1;
   box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.24);
@@ -475,9 +479,9 @@ button {
   width: 58px;
   height: 58px;
   place-items: center;
-  border: 2px solid #69758a;
+  border: 2px solid rgba(255, 255, 255, 0.14);
   border-radius: 50%;
-  background: #18243b;
+  background: rgba(255, 255, 255, 0.14);
   color: var(--muted);
   font-size: 12px;
   font-weight: 950;
@@ -494,10 +498,9 @@ button {
 }
 
 .achievement.unlocked .achievement-icon {
-  border-color: var(--lime);
-  background: var(--lime);
+  background: rgba(255, 255, 255, 0.14);
   color: var(--ink);
-  box-shadow: 0 0 18px rgba(200, 255, 0, 0.24);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.13);
 }
 
 .achievement-info h3,
@@ -520,11 +523,15 @@ button {
 .achievement-info small {
   display: block;
   margin-top: 8px;
-  color: var(--lime);
+  color: #fff;
   font-size: 9px;
   font-weight: 900;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.achievement.unlocked .achievement-info small {
+  color: rgb(255, 251, 41);
 }
 
 .collection-grid {
@@ -720,10 +727,12 @@ button {
 }
 
 .game-controls > span {
+  flex-basis: 100%;
   min-height: 44px;
   display: flex;
   align-items: center;
-  color: var(--lime);
+  justify-content: center;
+  color: #fff;
   font-size: 13px;
   font-weight: 800;
   text-align: center;
@@ -741,7 +750,7 @@ button {
 }
 
 .blackjack-panel > p {
-  color: var(--muted);
+  color: #fff;
   text-align: center;
 }
 
@@ -845,7 +854,7 @@ button {
 .blackjack-result {
   min-height: 24px;
   margin: 16px 0 0;
-  color: var(--lime) !important;
+  color: #fff !important;
   font-weight: 800;
 }
 
@@ -921,7 +930,7 @@ button {
 
 .card-detail-rarity {
   margin: 8px 0 0;
-  color: var(--lime);
+  color: var(--rarity-color, var(--lime));
   font-size: 11px;
   font-weight: 900;
   letter-spacing: 0.12em;
@@ -940,7 +949,7 @@ button {
 
 .card-detail-quantity {
   margin: 0;
-  color: var(--paper);
+  color: var(--rarity-color, var(--paper));
   font-weight: 800;
 }
 
@@ -1113,6 +1122,16 @@ button {
   justify-content: center;
   gap: 12px;
   margin-top: 22px;
+}
+
+.game-controls .primary:disabled {
+  background: #5d6470;
+  color: #b9bfca;
+  box-shadow: none;
+  cursor: not-allowed;
+  filter: none;
+  opacity: 0.58;
+  transform: none;
 }
 
 .secondary {
