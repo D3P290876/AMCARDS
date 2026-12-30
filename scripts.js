@@ -430,8 +430,43 @@ function revealNextCard(pulls,cards,index){
  playSfx(revealSoundByRarity[pulls[index].rarity]);
  subtitle.textContent=`Card ${index+1} of ${pulls.length} • ${pulls[index].rarity}`;
  cards[index].classList.add("revealed");
+ if(pulls[index].rarity==="Legendary")cards[index].classList.add("legendary-reveal");
+ if(pulls[index].rarity==="Secret"){
+  cards[index].classList.add("secret-reveal");
+  createSecretParticles(pulls[index],cards[index]);
+ }
  showCollectionRewardNotifications(pulls[index].id);
  revealTimer=setTimeout(()=>revealNextCard(pulls,cards,index+1),200);
+}
+function createSecretParticles(card,sourceCard){
+ const rect=sourceCard.getBoundingClientRect();
+ const startX=rect.left+rect.width/2,startY=rect.top+rect.height/2;
+ for(let i=0;i<18;i++){
+  const particle=document.createElement("span"),image=document.createElement("img");
+  particle.className="secret-particle";
+  image.src=card.image;
+  image.alt="";
+  particle.appendChild(image);
+  const angle=(i/18)*Math.PI*2+Math.random()*.35;
+  const burstDistance=120+Math.random()*150;
+  const burstX=Math.cos(angle)*burstDistance,burstY=Math.sin(angle)*burstDistance;
+  const fallX=(Math.random()-.5)*120;
+  particle.style.left=`${startX}px`;
+  particle.style.top=`${startY}px`;
+  particle.style.setProperty("--burst-x",`${burstX}px`);
+  particle.style.setProperty("--burst-y",`${burstY}px`);
+  particle.style.setProperty("--peak-x",`${burstX+fallX*.15}px`);
+  particle.style.setProperty("--peak-y",`${burstY+20+Math.random()*35}px`);
+  particle.style.setProperty("--fall-x",`${burstX+fallX}px`);
+  particle.style.setProperty("--fall-one-y",`${startY+180+Math.random()*120}px`);
+  particle.style.setProperty("--fall-two-y",`${startY+window.innerHeight*.55}px`);
+  particle.style.setProperty("--bottom-y",`${window.innerHeight+80}px`);
+  particle.style.setProperty("--spin",`${(Math.random()-.5)*720}deg`);
+  particle.style.setProperty("--duration",`${3000+Math.random()*1000}ms`);
+  particle.style.setProperty("--delay",`${Math.random()*.25}s`);
+  particle.addEventListener("animationend",()=>particle.remove(),{once:true});
+  document.body.appendChild(particle);
+ }
 }
 function renderCollection(){let grid=document.getElementById("collectionGrid"),cards=CARD_POOL.filter(c=>save.owned[c.id]);grid.innerHTML=cards.length?cards.map(c=>cardMarkup(c,save.owned[c.id],{interactive:true})).join(""):`<div class="empty">Your collection is waiting to be discovered.<br>Open a pack to find your first card!</div>`}
 function renderCollectionRewards(){document.getElementById("collectionRewards").innerHTML=Object.entries(COLLECTION_REWARDS).filter(([rarity])=>rarity!=="Secret").map(([rarity,reward])=>{const cards=CARD_POOL.filter(card=>card.rarity===rarity),found=cards.filter(card=>save.discovered[card.id]).length,complete=save.completionRewards[rarity],status=complete?"Reward collected":found===cards.length?"Reward pending":"In progress";return `<article class="reward-tier${complete?" complete":""}" style="--rarity-color:${RARITY[rarity].color}"><div class="reward-heading"><h3>${rarity}</h3><span>${found} / ${cards.length}</span></div><p>Full set: <strong>+${reward.completion.toLocaleString()}</strong> coins</p><p>Sell value: <strong>+${reward.duplicate.toLocaleString()}</strong> coins</p><small>${status}</small></article>`}).join("")}
@@ -526,7 +561,7 @@ function standBlackjack(){
  else if(playerTotal===dealerTotal)finishBlackjack("push",`Push at ${playerTotal}.`);
  else finishBlackjack("lose",`Dealer wins ${dealerTotal} to ${playerTotal}.`);
 }
-function finishMiniGame(){if(miniGameTimer===null)return;clearInterval(miniGameTimer);miniGameTimer=null;if(miniGameScore===10)save.stats.miniGameWins=(save.stats.miniGameWins||0)+1;const reward=miniGameScore*1000000;save.coins+=reward;persist();renderPacks();document.getElementById("crystalTarget").disabled=true;document.getElementById("startMiniGame").disabled=false;document.getElementById("gameResult").textContent=`You earned ${reward} coins.`}
+function finishMiniGame(){if(miniGameTimer===null)return;clearInterval(miniGameTimer);miniGameTimer=null;if(miniGameScore===10)save.stats.miniGameWins=(save.stats.miniGameWins||0)+1;const reward=miniGameScore*10;save.coins+=reward;persist();renderPacks();document.getElementById("crystalTarget").disabled=true;document.getElementById("startMiniGame").disabled=false;document.getElementById("gameResult").textContent=`You earned ${reward} coins.`}
 function startMiniGame(){if(miniGameTimer!==null)return;miniGameTime=5;miniGameScore=0;document.getElementById("gameTime").textContent=miniGameTime;document.getElementById("gameScore").textContent=miniGameScore;document.getElementById("gameReward").textContent=0;document.getElementById("gameResult").textContent="";const target=document.getElementById("crystalTarget");target.hidden=false;target.disabled=false;document.getElementById("startMiniGame").disabled=true;moveGameTarget();miniGameTimer=setInterval(()=>{miniGameTime--;document.getElementById("gameTime").textContent=miniGameTime;if(miniGameTime<=0)finishMiniGame()},1000)}
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{playSfx("click");document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));["shop","collection","index","achievements","minigame"].forEach(tab=>document.getElementById(`${tab}View`).style.display=tab===t.dataset.tab?"block":"none");if(t.dataset.tab==="collection")renderCollection();if(t.dataset.tab==="index")renderIndex();if(t.dataset.tab==="achievements")renderAchievements()}));
 const collectionGrid=document.getElementById("collectionGrid");
