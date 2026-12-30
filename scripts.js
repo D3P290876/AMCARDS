@@ -135,6 +135,170 @@ const CARD_QUOTES = {
  poopite:"Made by Tazo_gam",
  fims: "glubglubglublbugblgubgbgubgb",
 };
+
+function readAudioSetting(key, defaultValue) {
+  try {
+    const stored = localStorage.getItem(key);
+    return stored === null ? defaultValue : stored !== "false";
+  } catch {
+    return defaultValue;
+  }
+}
+
+function writeAudioSetting(key, value) {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch (error) {
+    console.warn(`Could not save audio setting "${key}":`, error);
+  }
+}
+
+const audioSettings = {
+  musicEnabled: readAudioSetting("musicEnabled", true),
+  sfxEnabled: readAudioSetting("sfxEnabled", true),
+  musicVolume: 0.35,
+  sfxVolume: 0.7
+};
+
+const backgroundMusic = new Audio("audio/background.mp3");
+backgroundMusic.loop = true;
+backgroundMusic.volume = audioSettings.musicVolume;
+backgroundMusic.preload = "auto";
+
+const soundEffects = {
+  click: new Audio("audio/UI.mp3"),
+  purchase: new Audio("audio/buyingpacks.mp3"),
+  packClick: new Audio("audio/clickingpacks.mp3"),
+  open: new Audio("audio/packopen.mp3"),
+  common: new Audio("audio/commoncard.mp3"),
+  uncommon: new Audio("audio/uncommoncard.mp3"),
+  rare: new Audio("audio/rarecard.mp3"),
+  epic: new Audio("audio/epiccard.mp3"),
+  legendary: new Audio("audio/legendarycard.mp3"),
+  secret: new Audio("audio/secretcard.mp3"),
+  meme: new Audio("audio/memecard.mp3")
+};
+
+function playSfx(name) {
+  if (!audioSettings.sfxEnabled) return;
+
+  const source = soundEffects[name];
+  if (!source) return;
+
+  // A new element allows the same effect to overlap itself.
+  const sound = new Audio(source.src);
+  sound.volume = audioSettings.sfxVolume;
+
+  sound.play().catch(error => {
+    console.warn(`Could not play sound effect "${name}":`, error);
+  });
+}
+
+function startBackgroundMusic() {
+  if (!audioSettings.musicEnabled) return Promise.resolve(false);
+
+  return backgroundMusic.play().then(() => true).catch(error => {
+    console.debug("Background music waiting for user interaction:", error);
+    return false;
+  });
+}
+
+function stopBackgroundMusic() {
+  backgroundMusic.pause();
+  backgroundMusic.currentTime = 0;
+}
+
+function setMusicEnabled(enabled) {
+  audioSettings.musicEnabled = enabled;
+  writeAudioSetting("musicEnabled", enabled);
+
+  if (enabled) startBackgroundMusic();
+  else stopBackgroundMusic();
+}
+
+function setSfxEnabled(enabled) {
+  audioSettings.sfxEnabled = enabled;
+  writeAudioSetting("sfxEnabled", enabled);
+}
+
+async function unlockAudio() {
+  const started = await startBackgroundMusic();
+  if (started || !audioSettings.musicEnabled) {
+    document.removeEventListener("pointerdown", unlockAudio);
+    document.removeEventListener("keydown", unlockAudio);
+  }
+}
+document.addEventListener("pointerdown", unlockAudio);
+document.addEventListener("keydown", unlockAudio);
+
+const settingsButton = document.getElementById("settingsButton");
+const settingsPanel = document.getElementById("settingsPanel");
+const musicButton = document.getElementById("toggleMusic");
+const sfxButton = document.getElementById("toggleSfx");
+
+function updateAudioButtons() {
+  musicButton.textContent = audioSettings.musicEnabled
+    ? "Music On"
+    : "Music Off";
+
+  sfxButton.textContent = audioSettings.sfxEnabled
+    ? "Sound On"
+    : "Sound Off";
+}
+
+musicButton.addEventListener("click", () => {
+  setMusicEnabled(!audioSettings.musicEnabled);
+  updateAudioButtons();
+});
+
+sfxButton.addEventListener("click", () => {
+  setSfxEnabled(!audioSettings.sfxEnabled);
+  updateAudioButtons();
+});
+
+updateAudioButtons();
+
+function closeSettings() {
+  settingsPanel.hidden = true;
+  settingsButton.setAttribute("aria-expanded", "false");
+}
+
+settingsButton.addEventListener("click", event => {
+  event.stopPropagation();
+  const opening = settingsPanel.hidden;
+  settingsPanel.hidden = !opening;
+  settingsButton.setAttribute("aria-expanded", String(opening));
+});
+
+settingsPanel.addEventListener("click", event => event.stopPropagation());
+document.addEventListener("pointerdown", event => {
+  if (!settingsPanel.hidden && !settingsPanel.contains(event.target)) closeSettings();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !settingsPanel.hidden) closeSettings();
+});
+
+const revealSoundByRarity = {
+  Common: "common",
+  Uncommon: "uncommon",
+  Rare: "rare",
+  Epic: "epic",
+  Legendary: "legendary",
+  Secret: "secret",
+  Meme: "meme"
+};
+
+function changeMusic(file) {
+  const wasPlaying = !backgroundMusic.paused;
+
+  backgroundMusic.src = `audio/${file}`;
+  backgroundMusic.load();
+
+  if (wasPlaying) {
+    backgroundMusic.play().catch(console.warn);
+  }
+}
+
 const SAVE_KEY="cardVaultSave_v1";
 const WELCOME_DISMISSED_KEY="am-packs-welcome-dismissed";
 const PACK_OPEN_CLICKS=5;
@@ -213,7 +377,7 @@ function applyCollectionRewards(pulls){
   ...(rewards.completion?[{cardId,delay:350,message:`Collection rewards: +${rewards.completion.toLocaleString()} coins!`}]:[])
  ]);
 }
-function openPack(packId){const pack=PACKS.find(p=>p.id===packId);if(!pack||save.coins<pack.price){toast("Not enough coins!");return}save.coins-=pack.price;save.stats.packsOpened=(save.stats.packsOpened||0)+1;lastPack=pack;lastPulls=Array.from({length:pack.cards},()=>pullCard(packId));lastNewCardIds=new Set(lastPulls.filter(card=>!save.discovered[card.id]).map(card=>card.id));collectionRewardNotifications=applyCollectionRewards(lastPulls);const newlyUnlocked=persist({notifyAchievements:false});newlyUnlocked.forEach(achievement=>{const notification=`Achievement unlocked: ${achievement.name}!`;if(achievement.category==="pack")toast(notification);else pendingCollectionAchievementNotifications.push(notification)});renderPacks();showReveal()}
+function openPack(packId){const pack=PACKS.find(p=>p.id===packId);if(!pack||save.coins<pack.price){toast("Not enough coins!");return}playSfx("purchase");save.coins-=pack.price;save.stats.packsOpened=(save.stats.packsOpened||0)+1;lastPack=pack;lastPulls=Array.from({length:pack.cards},()=>pullCard(packId));lastNewCardIds=new Set(lastPulls.filter(card=>!save.discovered[card.id]).map(card=>card.id));collectionRewardNotifications=applyCollectionRewards(lastPulls);const newlyUnlocked=persist({notifyAchievements:false});newlyUnlocked.forEach(achievement=>{const notification=`Achievement unlocked: ${achievement.name}!`;if(achievement.category==="pack")toast(notification);else pendingCollectionAchievementNotifications.push(notification)});renderPacks();showReveal()}
 function cardMarkup(c,qty=0,{locked=false,index=false,concealed=false,interactive=false,newCard=false}={}){const color=concealed?"#9aa8c2":RARITY[c.rarity]?.color||"#aab6c9",name=concealed?"Unknown Ore":c.name,image=concealed?"src/UnknownOre.png":c.image,rarity=concealed?"???":c.rarity.toUpperCase(),interactiveAttrs=interactive?`data-card-id="${escapeAttr(c.id)}" role="button" tabindex="0" aria-label="View ${escapeAttr(c.name)}"`:"";let art=image?`<img src="${escapeAttr(image)}" alt="${escapeAttr(name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="placeholder" style="display:none">${c.symbol||"✦"}</span>`:`<span class="placeholder">${c.symbol||"✦"}</span>`;return `<article class="card${locked?" index-card locked":""}${interactive?" collection-card":""}" ${interactiveAttrs} style="--rarity-color:${color}" title="${concealed?"Undiscovered secret card":escapeAttr(c.name)}">${newCard?'<span class="new-card-badge">NEW</span>':""}<div class="card-art">${art}</div><div class="card-name">${escapeHtml(name)}</div><div class="card-meta"><span class="rarity">${rarity}</span><span>${qty?`×${qty}`:index?(locked?"Not found":"Found"):c.series||""}</span></div></article>`}
 function showReveal(){
  clearTimeout(revealTimer);
@@ -234,10 +398,11 @@ function clickPackToOpen(){
  packVisual.classList.remove("bump","opening");
  void packVisual.offsetWidth;
  if(packOpenClicks===PACK_OPEN_CLICKS){
+  playSfx("open");
   document.getElementById("clickToOpenPack").disabled=true;
   packVisual.classList.add("opening");
   packVisual.addEventListener("animationend",showPackCards,{once:true});
- }else packVisual.classList.add("bump");
+ }else{playSfx("packClick");packVisual.classList.add("bump")}
 }
 function showPackCards(){
  document.getElementById("packOpeningStage").hidden=true;
@@ -262,6 +427,7 @@ function revealNextCard(pulls,cards,index){
   showPendingCollectionAchievementNotifications();
   return;
  }
+ playSfx(revealSoundByRarity[pulls[index].rarity]);
  subtitle.textContent=`Card ${index+1} of ${pulls.length} • ${pulls[index].rarity}`;
  cards[index].classList.add("revealed");
  showCollectionRewardNotifications(pulls[index].id);
@@ -360,11 +526,11 @@ function standBlackjack(){
  else if(playerTotal===dealerTotal)finishBlackjack("push",`Push at ${playerTotal}.`);
  else finishBlackjack("lose",`Dealer wins ${dealerTotal} to ${playerTotal}.`);
 }
-function finishMiniGame(){if(miniGameTimer===null)return;clearInterval(miniGameTimer);miniGameTimer=null;if(miniGameScore===10)save.stats.miniGameWins=(save.stats.miniGameWins||0)+1;const reward=miniGameScore*10;save.coins+=reward;persist();renderPacks();document.getElementById("crystalTarget").disabled=true;document.getElementById("startMiniGame").disabled=false;document.getElementById("gameResult").textContent=`You earned ${reward} coins.`}
+function finishMiniGame(){if(miniGameTimer===null)return;clearInterval(miniGameTimer);miniGameTimer=null;if(miniGameScore===10)save.stats.miniGameWins=(save.stats.miniGameWins||0)+1;const reward=miniGameScore*1000000;save.coins+=reward;persist();renderPacks();document.getElementById("crystalTarget").disabled=true;document.getElementById("startMiniGame").disabled=false;document.getElementById("gameResult").textContent=`You earned ${reward} coins.`}
 function startMiniGame(){if(miniGameTimer!==null)return;miniGameTime=5;miniGameScore=0;document.getElementById("gameTime").textContent=miniGameTime;document.getElementById("gameScore").textContent=miniGameScore;document.getElementById("gameReward").textContent=0;document.getElementById("gameResult").textContent="";const target=document.getElementById("crystalTarget");target.hidden=false;target.disabled=false;document.getElementById("startMiniGame").disabled=true;moveGameTarget();miniGameTimer=setInterval(()=>{miniGameTime--;document.getElementById("gameTime").textContent=miniGameTime;if(miniGameTime<=0)finishMiniGame()},1000)}
-document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));["shop","collection","index","achievements","minigame"].forEach(tab=>document.getElementById(`${tab}View`).style.display=tab===t.dataset.tab?"block":"none");if(t.dataset.tab==="collection")renderCollection();if(t.dataset.tab==="index")renderIndex();if(t.dataset.tab==="achievements")renderAchievements()}));
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{playSfx("click");document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));["shop","collection","index","achievements","minigame"].forEach(tab=>document.getElementById(`${tab}View`).style.display=tab===t.dataset.tab?"block":"none");if(t.dataset.tab==="collection")renderCollection();if(t.dataset.tab==="index")renderIndex();if(t.dataset.tab==="achievements")renderAchievements()}));
 const collectionGrid=document.getElementById("collectionGrid");
-collectionGrid.addEventListener("click",event=>{const card=event.target.closest("[data-card-id]");if(card)showCardDetails(card.dataset.cardId)});
+collectionGrid.addEventListener("click",event=>{const card=event.target.closest("[data-card-id]");if(card){playSfx("click");showCardDetails(card.dataset.cardId)}});
 collectionGrid.addEventListener("keydown",event=>{if(event.key!=="Enter"&&event.key!==" ")return;const card=event.target.closest("[data-card-id]");if(card){event.preventDefault();showCardDetails(card.dataset.cardId)}});
 document.getElementById("sellSelectedCard").addEventListener("click",sellSelectedCard);
 document.getElementById("closeCardDetail").addEventListener("click",closeCardDetails);
