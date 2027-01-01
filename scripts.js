@@ -15,7 +15,7 @@ const CARD_POOL = [
  ...["Sinistyte E","Sinistyte S","Noobite","Redmatter","Orichalcum","Moonstone","Garnet","Soulstone","Yunium","Mithril","Titanium","Shadow Metal","Tungsten",].map(name=>({name,rarity:"Epic"})),
  ...["Nightmarium","Solarium","Illuminunium","Symmetrium","Pumpkinite","Kappa","Nihilium","Valhalum","Element V","Havium","Twitchite","Ambrosia","Coin","Unobtainium",].map(name=>({name,rarity:"Legendary"})),
  ...["Sinistyte K","Samburned","ÆIUM","danfanPFP","AntiKappa","Bluetonium",].map(name=>({name,rarity:"Secret"})),
- ...["carchamp","boopsboops","deadium","moon fries","outoforderfoxium","sloarium","waltuhbottle","hunchbackgamer","Shrek Harvey","poopite","fims"].map(name=>({name,rarity:"Meme"})),
+ ...["carchamp","boopsboops","deadium","moon fries","outoforderfoxium","sloarium","waltuhbottle","hunchbackgamer","Shrek Harvey","poopite","fims","gg","grug"].map(name=>({name,rarity:"Meme"})),
 ].map(({name,rarity})=>({
  id:name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),
  name,rarity,image:`src/${encodeURIComponent(name)}.png`,series:"ore (duh)"
@@ -134,6 +134,8 @@ const CARD_QUOTES = {
  "Shrek Harvey":"The goat",
  poopite:"Made by Tazo_gam",
  fims: "glubglubglublbugblgubgbgubgb",
+ gg: "ortle",
+ grug: "it rhymes with..."
 };
 
 function readAudioSetting(key, defaultValue) {
